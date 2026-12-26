@@ -3,7 +3,7 @@
 
 [Unit]
 Description=Daily vetctl scan
-Documentation=https://usrutils.github.io/vetctl/
+Documentation=https://vetctl.usrutils.org/
 
 [Timer]
 OnCalendar=daily

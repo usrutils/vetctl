@@ -178,7 +178,7 @@ RWSzGeZE4a/T5iU9Qk9D8KOw8BzfIG0FixoQ/jm/CAxYbaOaqVVpOMap
 ```
 
 Packages (`.deb`, `.rpm`, `.apk`), building from source and `go install`:
-see [Install](https://usrutils.github.io/vetctl/getting-started/install/).
+see [Install](https://vetctl.usrutils.org/getting-started/install/).
 
 ## Project status
 
@@ -187,7 +187,7 @@ see [Install](https://usrutils.github.io/vetctl/getting-started/install/).
 | Core: config, report schema, scan engine, terminal output | released, 0.x |
 | Modules and the Docker, nginx, Apache and NPM checks | released, being refined |
 | Install script, packages, signed releases, self-update | released |
-| Documentation site | [online](https://usrutils.github.io/vetctl/) |
+| Documentation site | [online](https://vetctl.usrutils.org/) |
 | Watcher and notifications | released, little tested |
 | Web panel for many agents | maybe later |
 

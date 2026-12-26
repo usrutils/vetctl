@@ -6,7 +6,7 @@
 
 [Unit]
 Description=Update vetctl vulnerability and threat feeds
-Documentation=https://usrutils.github.io/vetctl/
+Documentation=https://vetctl.usrutils.org/
 Wants=network-online.target
 After=network-online.target
 

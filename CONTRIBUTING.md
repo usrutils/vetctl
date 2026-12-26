@@ -18,8 +18,8 @@ SPDX-License-Identifier: EUPL-1.2
 
 1. [Reporting a bug](https://github.com/usrutils/vetctl/issues)
 2. [Requesting a feature or a new check](https://github.com/usrutils/vetctl/issues)
-3. Improving the [documentation](https://usrutils.github.io/vetctl/) (the sources are in [`docs/`](docs))
-4. Writing [TOML rules](https://usrutils.github.io/vetctl/guide/rules/) for checks that do not need Go code
+3. Improving the [documentation](https://vetctl.usrutils.org/) (the sources are in [`docs/`](docs))
+4. Writing [TOML rules](https://vetctl.usrutils.org/guide/rules/) for checks that do not need Go code
 5. Testing vetctl on a distro or setup we have not seen yet and telling us what broke
 6. Submitting PRs
 

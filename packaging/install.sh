@@ -27,7 +27,7 @@
 set -eu
 
 REPO="usrutils/vetctl"
-DOCS="https://usrutils.github.io/vetctl"
+DOCS="https://vetctl.usrutils.org"
 # Release signing key (minisign). Overridable with VETCTL_PUBKEY.
 PUBKEY="${VETCTL_PUBKEY:-RWSzGeZE4a/T5iU9Qk9D8KOw8BzfIG0FixoQ/jm/CAxYbaOaqVVpOMap}"
 VERSION=""

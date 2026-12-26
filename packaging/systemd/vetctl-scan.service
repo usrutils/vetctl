@@ -3,7 +3,7 @@
 
 [Unit]
 Description=vetctl server health and security scan
-Documentation=https://usrutils.github.io/vetctl/ man:vetctl(1)
+Documentation=https://vetctl.usrutils.org/ man:vetctl(1)
 Wants=network-online.target
 After=network-online.target
 

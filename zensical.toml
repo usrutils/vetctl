@@ -5,7 +5,7 @@
 site_name = "vetctl"
 site_description = "Lightweight, self-hosted Linux server health and security agent"
 site_author = "Arne K."
-site_url = "https://usrutils.github.io/vetctl/"
+site_url = "https://vetctl.usrutils.org/"
 repo_url = "https://github.com/usrutils/vetctl"
 repo_name = "usrutils/vetctl"
 edit_uri = "edit/main/docs/"

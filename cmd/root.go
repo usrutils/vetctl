@@ -29,7 +29,7 @@ import (
 )
 
 // DocsURL is the documentation site.
-const DocsURL = "https://usrutils.github.io/vetctl"
+const DocsURL = "https://vetctl.usrutils.org"
 
 // IssuesURL is where crashes should be reported.
 const IssuesURL = "https://github.com/usrutils/vetctl/issues/new"

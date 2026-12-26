@@ -45,7 +45,7 @@ Secrets such as notification passwords can be given as `env:NAME` or
 #              keeps them out of this file
 #
 # Check your changes with: vetctl config check
-# Docs: https://usrutils.github.io/vetctl/reference/configuration/
+# Docs: https://vetctl.usrutils.org/reference/configuration/
 
 
 # ---------------------------------------------------------------------------
