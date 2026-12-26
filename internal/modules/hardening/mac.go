@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // checkMAC verifies that AppArmor or SELinux is enabled and enforcing.

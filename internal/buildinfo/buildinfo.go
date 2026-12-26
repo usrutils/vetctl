@@ -10,7 +10,7 @@ import (
 	"runtime/debug"
 )
 
-// Set with -ldflags "-X github.com/TRC-Loop/vetctl/internal/buildinfo.Version=..."
+// Set with -ldflags "-X github.com/usrutils/vetctl/internal/buildinfo.Version=..."
 var (
 	Version = "dev"
 	Commit  = ""

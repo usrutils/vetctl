@@ -16,9 +16,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/docker"
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/docker"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // maxImageFile limits how much of one file is read out of an image layer.

@@ -14,10 +14,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/fswalk"
-	"github.com/TRC-Loop/vetctl/internal/rules"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/fswalk"
+	"github.com/usrutils/vetctl/internal/rules"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Module implements scan.Module.

@@ -9,10 +9,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/scanrun"
-	"github.com/TRC-Loop/vetctl/internal/ui"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/scanrun"
+	"github.com/usrutils/vetctl/internal/ui"
 )
 
 func newFeedsCmd(a *app) *cobra.Command {

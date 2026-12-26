@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // osProducts maps os-release IDs to endoflife.date products (first wins,

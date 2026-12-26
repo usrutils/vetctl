@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/report"
+	"github.com/usrutils/vetctl/internal/report"
 )
 
 // ErrNotCached is returned when a feed is needed but neither the cache nor

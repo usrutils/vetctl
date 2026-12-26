@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/geoip"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/geoip"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Module implements scan.Module.

@@ -11,10 +11,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/report"
-	"github.com/TRC-Loop/vetctl/internal/ui"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/report"
+	"github.com/usrutils/vetctl/internal/ui"
 )
 
 // Drift is the difference between two scans.

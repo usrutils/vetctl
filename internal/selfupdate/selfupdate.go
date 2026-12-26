@@ -18,12 +18,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/minisign"
+	"github.com/usrutils/vetctl/internal/minisign"
 )
 
 // PublicKey is the vetctl release signing key (minisign, Ed25519), so source
 // builds verify updates too. Release builds set it again with -ldflags
-// "-X github.com/TRC-Loop/vetctl/internal/selfupdate.PublicKey=RW...", and
+// "-X github.com/usrutils/vetctl/internal/selfupdate.PublicKey=RW...", and
 // update.public_key in the config overrides it.
 var PublicKey = "RWSzGeZE4a/T5iU9Qk9D8KOw8BzfIG0FixoQ/jm/CAxYbaOaqVVpOMap"
 

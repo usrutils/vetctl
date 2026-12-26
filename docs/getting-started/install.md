@@ -108,7 +108,7 @@ GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -o vetctl-armv7 .
 ## go install
 
 ```sh
-go install github.com/TRC-Loop/vetctl@latest
+go install github.com/usrutils/vetctl@latest
 ```
 
 This only installs the binary. Create the user and directories yourself, or run

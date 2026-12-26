@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 var testNow = time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)

@@ -9,9 +9,9 @@ import (
 	"path"
 	"slices"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/rules"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/rules"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // checkSensitivePaths flags world-writable files and directories from

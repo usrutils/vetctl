@@ -7,8 +7,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // checkVulns looks up every item with an OSV ecosystem and records the

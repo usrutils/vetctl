@@ -55,7 +55,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 //go:embed builtin/*.toml

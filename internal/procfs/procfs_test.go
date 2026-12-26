@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 const tcpData = `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode

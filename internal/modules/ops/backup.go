@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/scan"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 const defaultMaxAge = 26 * time.Hour

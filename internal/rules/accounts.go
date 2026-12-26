@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // Account is one line of /etc/passwd.

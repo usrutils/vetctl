@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 // osvBatchSize is the number of queries per querybatch request. OSV allows

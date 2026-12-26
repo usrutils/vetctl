@@ -9,7 +9,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Package is an installed OS package.

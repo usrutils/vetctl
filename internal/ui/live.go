@@ -12,7 +12,7 @@ import (
 
 	"github.com/cheggaaa/pb/v3"
 
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Verbosity is -q, default or -v.

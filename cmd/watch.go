@@ -11,13 +11,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/scan"
-	"github.com/TRC-Loop/vetctl/internal/scanrun"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
-	"github.com/TRC-Loop/vetctl/internal/ui"
-	"github.com/TRC-Loop/vetctl/internal/watcher"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scanrun"
+	"github.com/usrutils/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/ui"
+	"github.com/usrutils/vetctl/internal/watcher"
 )
 
 func newWatchCmd(a *app) *cobra.Command {

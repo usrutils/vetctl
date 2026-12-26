@@ -11,10 +11,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/canary"
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
-	"github.com/TRC-Loop/vetctl/internal/ui"
+	"github.com/usrutils/vetctl/internal/canary"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/ui"
 )
 
 func newCanaryCmd(a *app) *cobra.Command {

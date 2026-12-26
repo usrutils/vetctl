@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 // ColorMode is auto, always or never.

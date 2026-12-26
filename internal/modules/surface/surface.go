@@ -14,10 +14,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/docker"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/procfs"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/docker"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/procfs"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Module implements scan.Module.

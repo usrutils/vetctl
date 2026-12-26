@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/config"
 )
 
 // --- minimal MMDB writer for tests ---

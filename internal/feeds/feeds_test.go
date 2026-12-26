@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 func testClient(t *testing.T, srv *httptest.Server, offline bool) *Client {

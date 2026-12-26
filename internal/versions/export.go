@@ -13,7 +13,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/buildinfo"
+	"github.com/usrutils/vetctl/internal/buildinfo"
 )
 
 // Formats lists the supported output formats.

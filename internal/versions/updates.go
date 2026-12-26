@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/scan"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // checkOSUpdates fills Item.Update for host OS packages.

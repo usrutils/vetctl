@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/report"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/report"
 )
 
 // Prometheus writes the node_exporter textfile for rep when enabled.

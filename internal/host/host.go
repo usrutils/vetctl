@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // Family groups distributions by package manager.

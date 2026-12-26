@@ -9,8 +9,8 @@ package trust
 import (
 	"context"
 
-	"github.com/TRC-Loop/vetctl/internal/rules"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/rules"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Module implements scan.Module.

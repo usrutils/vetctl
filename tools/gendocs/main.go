@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/TRC-Loop/vetctl/cmd"
+	"github.com/usrutils/vetctl/cmd"
 )
 
 func main() {

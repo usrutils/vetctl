@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/buildinfo"
-	"github.com/TRC-Loop/vetctl/internal/modules"
-	"github.com/TRC-Loop/vetctl/internal/report"
+	"github.com/usrutils/vetctl/internal/buildinfo"
+	"github.com/usrutils/vetctl/internal/modules"
+	"github.com/usrutils/vetctl/internal/report"
 )
 
 func newVersionCmd(a *app) *cobra.Command {

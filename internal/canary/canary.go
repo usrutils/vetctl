@@ -22,8 +22,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/report"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/report"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // DefaultPaths are the canaries created by `vetctl canary create`.

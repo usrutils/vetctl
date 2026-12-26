@@ -28,10 +28,10 @@ builds:
     flags: [-trimpath]
     ldflags:
       - -s -w
-      - -X github.com/TRC-Loop/vetctl/internal/buildinfo.Version={{ .Version }}
-      - -X github.com/TRC-Loop/vetctl/internal/buildinfo.Commit={{ .ShortCommit }}
-      - -X github.com/TRC-Loop/vetctl/internal/buildinfo.Date={{ .Date }}
-      - -X github.com/TRC-Loop/vetctl/internal/selfupdate.PublicKey={{ .Env.MINISIGN_PUBLIC_KEY }}
+      - -X github.com/usrutils/vetctl/internal/buildinfo.Version={{ .Version }}
+      - -X github.com/usrutils/vetctl/internal/buildinfo.Commit={{ .ShortCommit }}
+      - -X github.com/usrutils/vetctl/internal/buildinfo.Date={{ .Date }}
+      - -X github.com/usrutils/vetctl/internal/selfupdate.PublicKey={{ .Env.MINISIGN_PUBLIC_KEY }}
 
 # Plain binaries named like `vetctl update` and install.sh expect:
 # vetctl_linux_amd64, vetctl_linux_arm64, vetctl_linux_armv7.

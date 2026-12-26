@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/inventory"
 )
 
 // kernelPkgRe matches per-version kernel packages, such as

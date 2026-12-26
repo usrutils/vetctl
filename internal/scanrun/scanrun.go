@@ -15,17 +15,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/buildinfo"
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/modules"
-	"github.com/TRC-Loop/vetctl/internal/notify"
-	"github.com/TRC-Loop/vetctl/internal/privdrop"
-	"github.com/TRC-Loop/vetctl/internal/report"
-	"github.com/TRC-Loop/vetctl/internal/scan"
-	"github.com/TRC-Loop/vetctl/internal/store"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/buildinfo"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/modules"
+	"github.com/usrutils/vetctl/internal/notify"
+	"github.com/usrutils/vetctl/internal/privdrop"
+	"github.com/usrutils/vetctl/internal/report"
+	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/store"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // Options for one scan run.

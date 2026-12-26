@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 func testPrioritizer(kev []string, epss map[string]float64) *prioritizer {

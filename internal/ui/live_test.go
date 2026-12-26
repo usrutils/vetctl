@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 func TestLiveTaskLine(t *testing.T) {

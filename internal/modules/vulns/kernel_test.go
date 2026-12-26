@@ -6,8 +6,8 @@ package vulns
 import (
 	"testing"
 
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/inventory"
 )
 
 func kpkg(name, src, ver string) inventory.Package {

@@ -9,9 +9,9 @@ import (
 	"path"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // unmanaged lists regular executable files in dir that no package owns.

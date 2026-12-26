@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 func TestLoginTracker(t *testing.T) {

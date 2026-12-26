@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 func TestCreateAndCheck(t *testing.T) {

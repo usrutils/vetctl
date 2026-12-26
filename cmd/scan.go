@@ -13,12 +13,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/modules"
-	"github.com/TRC-Loop/vetctl/internal/notify"
-	"github.com/TRC-Loop/vetctl/internal/scan"
-	"github.com/TRC-Loop/vetctl/internal/scanrun"
-	"github.com/TRC-Loop/vetctl/internal/ui"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/modules"
+	"github.com/usrutils/vetctl/internal/notify"
+	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scanrun"
+	"github.com/usrutils/vetctl/internal/ui"
 )
 
 func newScanCmd(a *app) *cobra.Command {

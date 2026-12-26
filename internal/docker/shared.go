@@ -6,7 +6,7 @@ package docker
 import (
 	"context"
 
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Shared returns the scan wide Docker client, or ErrUnavailable.

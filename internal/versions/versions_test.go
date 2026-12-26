@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/inventory"
 )
 
 func TestParseRef(t *testing.T) {

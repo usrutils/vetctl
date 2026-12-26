@@ -6,7 +6,7 @@ package inventory
 import (
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/host"
 )
 
 // Ecosystem returns the OSV ecosystem for packages of the given

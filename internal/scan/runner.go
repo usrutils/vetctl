@@ -7,7 +7,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // statusRunner shows every external command on the progress line while it

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 func checkReboot(ctx context.Context, env *scan.Env, r *scan.Reporter) {

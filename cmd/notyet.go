@@ -3,7 +3,7 @@
 
 package cmd
 
-import "github.com/TRC-Loop/vetctl/internal/exitcode"
+import "github.com/usrutils/vetctl/internal/exitcode"
 
 func notYet(name string) error {
 	return exitcode.New(exitcode.Runtime, "NOT_IMPLEMENTED", name+" is not implemented yet", "")

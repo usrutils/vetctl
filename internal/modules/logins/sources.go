@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // cursor remembers where the previous scan stopped reading.

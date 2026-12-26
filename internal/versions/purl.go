@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/inventory"
 )
 
 // escape percent-encodes a purl component, keeping unreserved characters.

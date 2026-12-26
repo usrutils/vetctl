@@ -12,11 +12,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
-	"github.com/TRC-Loop/vetctl/internal/procfs"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/procfs"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // prioritizer ranks vulnerabilities with KEV, EPSS and process context.

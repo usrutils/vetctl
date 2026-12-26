@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 type homeDir struct{ name, home string }

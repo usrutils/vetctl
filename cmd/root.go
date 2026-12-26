@@ -21,11 +21,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/buildinfo"
-	"github.com/TRC-Loop/vetctl/internal/config"
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/store"
-	"github.com/TRC-Loop/vetctl/internal/ui"
+	"github.com/usrutils/vetctl/internal/buildinfo"
+	"github.com/usrutils/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/store"
+	"github.com/usrutils/vetctl/internal/ui"
 )
 
 // DocsURL is the documentation site.

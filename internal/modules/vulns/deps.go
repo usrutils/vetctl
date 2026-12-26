@@ -10,10 +10,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/feeds"
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/feeds"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // depManager maps an OSV app ecosystem to the comparison rules used for

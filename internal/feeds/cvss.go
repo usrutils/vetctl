@@ -7,7 +7,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 // CVSS3Score computes the CVSS v3.0/v3.1 base score from a vector such as

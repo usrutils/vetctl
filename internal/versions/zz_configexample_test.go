@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TRC-Loop/vetctl/internal/config"
+	"github.com/usrutils/vetctl/internal/config"
 )
 
 // TestExampleConfig uncomments every option in packaging/config.toml and

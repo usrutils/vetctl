@@ -62,7 +62,7 @@ jobs:
           go install github.com/google/go-licenses@latest
           # Dependencies must be MIT, BSD or Apache licensed.
           go-licenses check ./... \
-            --ignore github.com/TRC-Loop/vetctl \
+            --ignore github.com/usrutils/vetctl \
             --allowed_licenses=MIT,BSD-2-Clause,BSD-3-Clause,Apache-2.0
 
   reuse:

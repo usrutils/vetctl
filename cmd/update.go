@@ -12,10 +12,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/TRC-Loop/vetctl/internal/buildinfo"
-	"github.com/TRC-Loop/vetctl/internal/exitcode"
-	"github.com/TRC-Loop/vetctl/internal/scanrun"
-	"github.com/TRC-Loop/vetctl/internal/selfupdate"
+	"github.com/usrutils/vetctl/internal/buildinfo"
+	"github.com/usrutils/vetctl/internal/exitcode"
+	"github.com/usrutils/vetctl/internal/scanrun"
+	"github.com/usrutils/vetctl/internal/selfupdate"
 )
 
 func newUpdateCmd(a *app) *cobra.Command {

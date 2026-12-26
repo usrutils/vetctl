@@ -11,8 +11,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/TRC-Loop/vetctl/internal/procfs"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/procfs"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Module implements scan.Module.

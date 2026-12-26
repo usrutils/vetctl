@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/host"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // paragraphs splits a deb822 style file (dpkg status, apk installed db)

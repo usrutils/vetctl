@@ -5,17 +5,17 @@
 package modules
 
 import (
-	"github.com/TRC-Loop/vetctl/internal/modules/activity"
-	"github.com/TRC-Loop/vetctl/internal/modules/apps"
-	"github.com/TRC-Loop/vetctl/internal/modules/disk"
-	"github.com/TRC-Loop/vetctl/internal/modules/hardening"
-	"github.com/TRC-Loop/vetctl/internal/modules/logins"
-	"github.com/TRC-Loop/vetctl/internal/modules/ops"
-	"github.com/TRC-Loop/vetctl/internal/modules/secrets"
-	"github.com/TRC-Loop/vetctl/internal/modules/surface"
-	"github.com/TRC-Loop/vetctl/internal/modules/trust"
-	"github.com/TRC-Loop/vetctl/internal/modules/vulns"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/modules/activity"
+	"github.com/usrutils/vetctl/internal/modules/apps"
+	"github.com/usrutils/vetctl/internal/modules/disk"
+	"github.com/usrutils/vetctl/internal/modules/hardening"
+	"github.com/usrutils/vetctl/internal/modules/logins"
+	"github.com/usrutils/vetctl/internal/modules/ops"
+	"github.com/usrutils/vetctl/internal/modules/secrets"
+	"github.com/usrutils/vetctl/internal/modules/surface"
+	"github.com/usrutils/vetctl/internal/modules/trust"
+	"github.com/usrutils/vetctl/internal/modules/vulns"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // All returns every module in run order.

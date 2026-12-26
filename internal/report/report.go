@@ -12,8 +12,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/host"
 )
 
 // Schema is the current report schema version. It only changes when a

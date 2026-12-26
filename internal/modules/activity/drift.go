@@ -16,12 +16,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
-	"github.com/TRC-Loop/vetctl/internal/fswalk"
-	"github.com/TRC-Loop/vetctl/internal/inventory"
-	"github.com/TRC-Loop/vetctl/internal/modules/surface"
-	"github.com/TRC-Loop/vetctl/internal/procfs"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/fswalk"
+	"github.com/usrutils/vetctl/internal/inventory"
+	"github.com/usrutils/vetctl/internal/modules/surface"
+	"github.com/usrutils/vetctl/internal/procfs"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // drift compares baselines with the previous scan.

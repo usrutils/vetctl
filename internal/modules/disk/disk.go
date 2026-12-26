@@ -8,8 +8,8 @@ package disk
 import (
 	"context"
 
-	"github.com/TRC-Loop/vetctl/internal/fswalk"
-	"github.com/TRC-Loop/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/fswalk"
+	"github.com/usrutils/vetctl/internal/scan"
 )
 
 // Module implements scan.Module.

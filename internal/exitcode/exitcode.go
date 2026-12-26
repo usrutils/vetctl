@@ -22,7 +22,7 @@ package exitcode
 import (
 	"errors"
 
-	"github.com/TRC-Loop/vetctl/internal/finding"
+	"github.com/usrutils/vetctl/internal/finding"
 )
 
 const (

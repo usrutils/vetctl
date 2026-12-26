@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/TRC-Loop/vetctl/internal/scan"
-	"github.com/TRC-Loop/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // ErrNoSSHD means sshd is not installed.

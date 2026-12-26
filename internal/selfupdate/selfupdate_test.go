@@ -16,7 +16,7 @@ import (
 
 	"golang.org/x/crypto/blake2b"
 
-	"github.com/TRC-Loop/vetctl/internal/minisign"
+	"github.com/usrutils/vetctl/internal/minisign"
 )
 
 func TestCompare(t *testing.T) {
