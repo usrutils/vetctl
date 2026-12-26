@@ -47,7 +47,7 @@ type Result struct {
 
 // UserAgent is sent with every HTTP request.
 func UserAgent() string {
-	return "vetctl/" + buildinfo.Version + " (+https://github.com/TRC-Loop/vetctl)"
+	return "vetctl/" + buildinfo.Version + " (+https://github.com/usrutils/vetctl)"
 }
 
 type uaTransport struct{ base http.RoundTripper }

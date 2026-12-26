@@ -161,7 +161,7 @@ func SPDX(inv *Inventory) map[string]any {
 		"dataLicense":       "CC0-1.0",
 		"SPDXID":            "SPDXRef-DOCUMENT",
 		"name":              "vetctl-versions-" + inv.Host.Hostname,
-		"documentNamespace": "https://github.com/TRC-Loop/vetctl/spdx/" + inv.Host.Hostname + "-" + hex.EncodeToString(ns[:8]),
+		"documentNamespace": "https://github.com/usrutils/vetctl/spdx/" + inv.Host.Hostname + "-" + hex.EncodeToString(ns[:8]),
 		"creationInfo": map[string]any{
 			"created":  inv.Generated.Format("2006-01-02T15:04:05Z"),
 			"creators": []string{"Tool: vetctl-" + buildinfo.Version},

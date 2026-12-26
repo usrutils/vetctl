@@ -6,7 +6,7 @@
 
 [Unit]
 Description=vetctl watcher (canaries, logins, drift)
-Documentation=https://trc-loop.github.io/vetctl/
+Documentation=https://usrutils.github.io/vetctl/
 After=network-online.target
 
 [Service]

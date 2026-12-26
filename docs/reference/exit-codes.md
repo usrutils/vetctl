@@ -56,4 +56,4 @@ With `--json`, stdout stays empty and stderr gets a JSON object:
 ```
 
 If vetctl itself crashes, it says so, prints the version, platform and command,
-and asks you to [report the bug](https://github.com/TRC-Loop/vetctl/issues/new).
+and asks you to [report the bug](https://github.com/usrutils/vetctl/issues/new).

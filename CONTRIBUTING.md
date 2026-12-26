@@ -16,10 +16,10 @@ SPDX-License-Identifier: EUPL-1.2
 
 **There are multiple ways you can contribute to vetctl:**
 
-1. [Reporting a bug](https://github.com/TRC-Loop/vetctl/issues)
-2. [Requesting a feature or a new check](https://github.com/TRC-Loop/vetctl/issues)
-3. Improving the [documentation](https://trc-loop.github.io/vetctl/) (the sources are in [`docs/`](docs))
-4. Writing [TOML rules](https://trc-loop.github.io/vetctl/guide/rules/) for checks that do not need Go code
+1. [Reporting a bug](https://github.com/usrutils/vetctl/issues)
+2. [Requesting a feature or a new check](https://github.com/usrutils/vetctl/issues)
+3. Improving the [documentation](https://usrutils.github.io/vetctl/) (the sources are in [`docs/`](docs))
+4. Writing [TOML rules](https://usrutils.github.io/vetctl/guide/rules/) for checks that do not need Go code
 5. Testing vetctl on a distro or setup we have not seen yet and telling us what broke
 6. Submitting PRs
 

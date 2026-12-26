@@ -6,8 +6,8 @@ SPDX-License-Identifier: CC-BY-NC-4.0
 # License
 
 The vetctl source code is licensed under the
-[European Union Public Licence v1.2](https://github.com/TRC-Loop/vetctl/blob/main/LICENSE)
-(EUPL-1.2). A [German version](https://github.com/TRC-Loop/vetctl/blob/main/LICENSE.de)
+[European Union Public Licence v1.2](https://github.com/usrutils/vetctl/blob/main/LICENSE)
+(EUPL-1.2). A [German version](https://github.com/usrutils/vetctl/blob/main/LICENSE.de)
 is included; all official language versions are equally valid.
 
 ## Documentation
@@ -24,7 +24,7 @@ Files carry [SPDX](https://spdx.dev) identifiers following the
 
 The vetctl name, logo, icon and wordmark are **not** open source. All rights
 are reserved, see
-[LicenseRef-vetctl-Brand](https://github.com/TRC-Loop/vetctl/blob/main/LICENSES/LicenseRef-vetctl-Brand.txt).
+[LicenseRef-vetctl-Brand](https://github.com/usrutils/vetctl/blob/main/LICENSES/LicenseRef-vetctl-Brand.txt).
 Forks and derivative works must use their own name and logo.
 
 The logo lettering is based on [Azeret Mono](https://github.com/displaay/Azeret)

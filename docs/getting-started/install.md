@@ -8,13 +8,13 @@ SPDX-License-Identifier: CC-BY-NC-4.0
 ## Install script (recommended)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/TRC-Loop/vetctl/main/packaging/install.sh | sudo sh
+curl -fsSL https://raw.githubusercontent.com/usrutils/vetctl/main/packaging/install.sh | sudo sh
 ```
 
 Prefer to read it first:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/TRC-Loop/vetctl/main/packaging/install.sh
+curl -fsSLO https://raw.githubusercontent.com/usrutils/vetctl/main/packaging/install.sh
 less install.sh
 sudo sh install.sh
 ```
@@ -74,7 +74,7 @@ update against it before installing.
 
 ## Packages
 
-Every [release](https://github.com/TRC-Loop/vetctl/releases/latest) has
+Every [release](https://github.com/usrutils/vetctl/releases/latest) has
 `.deb`, `.rpm` and `.apk` packages for amd64, arm64 and armv7, each with a
 `.minisig` signature. They install the binary, the systemd units and
 `/etc/vetctl/config.toml`, create the `vetctl` user and enable the daily scan
@@ -92,7 +92,7 @@ of the installed version.
 You need Go (see the version in `go.mod`).
 
 ```sh
-git clone https://github.com/TRC-Loop/vetctl.git
+git clone https://github.com/usrutils/vetctl.git
 cd vetctl
 CGO_ENABLED=0 go build -o vetctl .
 sudo install -m 0755 vetctl /usr/local/bin/vetctl

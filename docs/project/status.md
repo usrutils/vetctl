@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC-BY-NC-4.0
 
 vetctl is in **early development**: 0.x releases are out, and the CLI, config
 and report format may still change between them. See the
-[releases](https://github.com/TRC-Loop/vetctl/releases) for what changed.
+[releases](https://github.com/usrutils/vetctl/releases) for what changed.
 
 | Area | State |
 |------|-------|

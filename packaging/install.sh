@@ -4,7 +4,7 @@
 #
 # vetctl installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/TRC-Loop/vetctl/main/packaging/install.sh | sudo sh
+#   curl -fsSL https://raw.githubusercontent.com/usrutils/vetctl/main/packaging/install.sh | sudo sh
 #
 # Downloads the static vetctl binary for this machine from GitHub releases,
 # verifies it, installs it and sets up a daily scan (systemd timer, or cron
@@ -26,8 +26,8 @@
 
 set -eu
 
-REPO="TRC-Loop/vetctl"
-DOCS="https://trc-loop.github.io/vetctl"
+REPO="usrutils/vetctl"
+DOCS="https://usrutils.github.io/vetctl"
 # Release signing key (minisign). Overridable with VETCTL_PUBKEY.
 PUBKEY="${VETCTL_PUBKEY:-RWSzGeZE4a/T5iU9Qk9D8KOw8BzfIG0FixoQ/jm/CAxYbaOaqVVpOMap}"
 VERSION=""

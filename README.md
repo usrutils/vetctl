@@ -20,11 +20,11 @@ and suspicious activity, checked by one static binary that never changes your sy
 
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange?style=flat-square)](#project-status)
 [![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue?style=flat-square)](LICENSE)
-[![Go version](https://img.shields.io/github/go-mod/go-version/TRC-Loop/vetctl?style=flat-square&logo=go&logoColor=white)](go.mod)
+[![Go version](https://img.shields.io/github/go-mod/go-version/usrutils/vetctl?style=flat-square&logo=go&logoColor=white)](go.mod)
 [![Platform: Linux](https://img.shields.io/badge/platform-linux-lightgrey?style=flat-square&logo=linux&logoColor=white)](#supported-platforms)
 [![Arch: amd64 | arm64 | armv7](https://img.shields.io/badge/arch-amd64%20%7C%20arm64%20%7C%20armv7-lightgrey?style=flat-square)](#supported-platforms)
 [![REUSE](https://img.shields.io/badge/REUSE-SPDX%20headers-green?style=flat-square)](https://reuse.software)
-[![Last commit](https://img.shields.io/github/last-commit/TRC-Loop/vetctl?style=flat-square)](https://github.com/TRC-Loop/vetctl/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/usrutils/vetctl?style=flat-square)](https://github.com/usrutils/vetctl/commits/main)
 
 [Features](#what-it-checks) ·
 [Targeted scans](#scan-only-what-you-care-about) ·
@@ -162,7 +162,7 @@ Architectures: `amd64`, `arm64`, `armv7`.
 ## Installation
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/TRC-Loop/vetctl/main/packaging/install.sh | sudo sh
+curl -fsSL https://raw.githubusercontent.com/usrutils/vetctl/main/packaging/install.sh | sudo sh
 ```
 
 The script asks whether to set up a daily scan (systemd timer or cron) and
@@ -178,7 +178,7 @@ RWSzGeZE4a/T5iU9Qk9D8KOw8BzfIG0FixoQ/jm/CAxYbaOaqVVpOMap
 ```
 
 Packages (`.deb`, `.rpm`, `.apk`), building from source and `go install`:
-see [Install](https://trc-loop.github.io/vetctl/getting-started/install/).
+see [Install](https://usrutils.github.io/vetctl/getting-started/install/).
 
 ## Project status
 
@@ -187,7 +187,7 @@ see [Install](https://trc-loop.github.io/vetctl/getting-started/install/).
 | Core: config, report schema, scan engine, terminal output | released, 0.x |
 | Modules and the Docker, nginx, Apache and NPM checks | released, being refined |
 | Install script, packages, signed releases, self-update | released |
-| Documentation site | [online](https://trc-loop.github.io/vetctl/) |
+| Documentation site | [online](https://usrutils.github.io/vetctl/) |
 | Watcher and notifications | released, little tested |
 | Web panel for many agents | maybe later |
 

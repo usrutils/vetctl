@@ -3,7 +3,7 @@
 
 [Unit]
 Description=Refresh vetctl feeds every 12 hours
-Documentation=https://trc-loop.github.io/vetctl/
+Documentation=https://usrutils.github.io/vetctl/
 
 [Timer]
 OnCalendar=*-*-* 00/12:00:00

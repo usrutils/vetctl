@@ -45,7 +45,7 @@ Secrets such as notification passwords can be given as `env:NAME` or
 #              keeps them out of this file
 #
 # Check your changes with: vetctl config check
-# Docs: https://trc-loop.github.io/vetctl/reference/configuration/
+# Docs: https://usrutils.github.io/vetctl/reference/configuration/
 
 
 # ---------------------------------------------------------------------------
@@ -596,7 +596,7 @@ cooldown = "5m"
 
 [update]
 # Where releases are downloaded from. Change it only to use a mirror.
-url = "https://github.com/TRC-Loop/vetctl/releases/latest/download"
+url = "https://github.com/usrutils/vetctl/releases/latest/download"
 
 # The minisign public key (RWQ...) or a path to a .pub file. Empty uses the
 # key built into vetctl. Only set it for your own builds.

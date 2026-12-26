@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC-BY-NC-4.0
 # Contributing
 
 Issues, ideas and pull requests are welcome on
-[GitHub](https://github.com/TRC-Loop/vetctl).
+[GitHub](https://github.com/usrutils/vetctl).
 
 ## Ground rules
 

@@ -20,7 +20,7 @@ you know exactly what leaves the machine.
 | IP blocklists | Spamhaus DROP, abuse.ch Feodo, FireHOL level 1 | outbound connection checks | nothing (full list download) |
 | GeoIP database | DB-IP, MaxMind or IPinfo | login countries | your license key or token, if the provider needs one |
 | Container registries | e.g. `registry-1.docker.io` | image updates in `vetctl versions` | image names and tags |
-| GitHub releases | `github.com/TRC-Loop/vetctl` | `vetctl update` only | nothing |
+| GitHub releases | `github.com/usrutils/vetctl` | `vetctl update` only | nothing |
 
 Requests identify as `vetctl/<version>`. There is no telemetry, no account and
 no phoning home. Commands that only read local state (`status`, `show`,

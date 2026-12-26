@@ -29,10 +29,10 @@ import (
 )
 
 // DocsURL is the documentation site.
-const DocsURL = "https://trc-loop.github.io/vetctl"
+const DocsURL = "https://usrutils.github.io/vetctl"
 
 // IssuesURL is where crashes should be reported.
-const IssuesURL = "https://github.com/TRC-Loop/vetctl/issues/new"
+const IssuesURL = "https://github.com/usrutils/vetctl/issues/new"
 
 // app holds global flags and lazily loaded config for one invocation.
 type app struct {

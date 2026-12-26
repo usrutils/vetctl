@@ -451,7 +451,7 @@ func Default() *Config {
 		Prometheus: Prometheus{TextfileDir: "/var/lib/prometheus/node-exporter"},
 		Versions:   Versions{IndexMode: "flag", StaleAfter: D(7 * 24 * time.Hour)},
 		Watcher:    Watcher{Canaries: true, Logins: true, Drift: true, Cooldown: D(5 * time.Minute)},
-		Update:     Update{URL: "https://github.com/TRC-Loop/vetctl/releases/latest/download"},
+		Update:     Update{URL: "https://github.com/usrutils/vetctl/releases/latest/download"},
 		Rules:      Rules{Dir: "/etc/vetctl/rules.d"},
 	}
 }

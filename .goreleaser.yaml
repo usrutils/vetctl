@@ -78,7 +78,7 @@ nfpms:
     package_name: vetctl
     file_name_template: "{{ .ConventionalFileName }}"
     vendor: Arne K.
-    homepage: https://github.com/TRC-Loop/vetctl
+    homepage: https://github.com/usrutils/vetctl
     maintainer: Arne K.
     description: |-
       Lightweight Linux server health and security checker: vulnerabilities,
@@ -147,7 +147,7 @@ nfpms:
 
 release:
   github:
-    owner: TRC-Loop
+    owner: usrutils
     name: vetctl
   extra_files:
     - glob: packaging/install.sh
