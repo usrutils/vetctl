@@ -31,9 +31,10 @@ func (*Module) Run(ctx context.Context, env *scan.Env, r *scan.Reporter) error {
 	d := &drift{env: env, r: r}
 	d.users()
 	d.suid(ctx)
-	d.cron()
+	d.cron(ctx)
 	d.units(ctx)
 	d.keys()
+	d.saveContent()
 
 	snap, err := procfs.Shared(ctx, env)
 	if err != nil {

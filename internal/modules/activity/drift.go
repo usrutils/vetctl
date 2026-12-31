@@ -31,6 +31,11 @@ type drift struct {
 	learned []string
 	owners  *inventory.Owners
 	pw      []passwdEntry
+
+	// File contents kept for before/after diffs (see fileinfo.go).
+	content      map[string]string
+	prevContent  map[string]string
+	contentBytes int
 }
 
 // baseline stores cur under key and returns the previous value and whether
@@ -176,10 +181,13 @@ func (d *drift) suid(ctx context.Context) {
 			sev = finding.Medium
 			detail = fmt.Sprintf("%s is a new SUID/SGID file from package %s, probably installed or updated since the last scan.", p, pkg)
 		}
+		ev := map[string]any{"path": p}
+		detail += "\n\n" + d.describe(d.stat(p), ev)
 		d.r.Find(finding.Finding{
 			Check: "drift.suid", Subject: p, Severity: sev,
-			Title:  "new SUID/SGID binary " + p,
-			Detail: detail,
+			Title:    "new SUID/SGID binary " + p,
+			Detail:   detail,
+			Evidence: ev,
 		})
 	}
 }
@@ -210,12 +218,13 @@ func (d *drift) hashFiles(globs []string) map[string]string {
 			}
 			sum := sha256.Sum256(b)
 			out[m] = hex.EncodeToString(sum[:8])
+			d.keep(m, b)
 		}
 	}
 	return out
 }
 
-func (d *drift) cron() {
+func (d *drift) cron(ctx context.Context) {
 	files := d.hashFiles(cronGlobs)
 	cur := []string{}
 	for p, h := range files {
@@ -237,13 +246,17 @@ func (d *drift) cron() {
 		}
 		d.r.AddTotal(1)
 		title, check := "new cron job "+p, "drift.cron_new"
+		lead := fmt.Sprintf("%s was added since the last scan. Cron is a common way to make malware persistent.", p)
 		if prevPaths[p] {
 			title, check = "cron job changed: "+p, "drift.cron_changed"
+			lead = fmt.Sprintf("%s was changed since the last scan. Cron is a common way to make malware persistent.", p)
 		}
+		detail, ev := d.fileDetail(ctx, p, lead, prevPaths[p])
 		d.r.Find(finding.Finding{
 			Check: check, Subject: p, Severity: finding.Medium,
-			Title:  title,
-			Detail: fmt.Sprintf("%s was added or changed since the last scan. Cron is a common way to make malware persistent.", p),
+			Title:    title,
+			Detail:   detail,
+			Evidence: ev,
 		})
 	}
 }
@@ -307,10 +320,13 @@ func (d *drift) units(ctx context.Context) {
 		}
 		d.r.AddTotal(1)
 		unit := path.Base(p)
+		lead := fmt.Sprintf("%s was added or enabled since the last scan and does not come from a package. Malware often installs a service to survive reboots.", p)
+		detail, ev := d.fileDetail(ctx, p, lead, false)
 		d.r.Find(finding.Finding{
 			Check: "drift.unit", Subject: p, Severity: finding.Medium,
-			Title:  "new systemd unit " + unit,
-			Detail: fmt.Sprintf("%s was added or enabled since the last scan and does not come from a package. Malware often installs a service to survive reboots.", p),
+			Title:    "new systemd unit " + unit,
+			Detail:   detail,
+			Evidence: ev,
 		})
 	}
 }
@@ -419,11 +435,13 @@ func (d *drift) keys() {
 		if comment == "" {
 			comment = "no comment"
 		}
+		ev := map[string]any{"user": l.user, "file": l.file, "fingerprint": fp}
+		meta := d.describe(d.stat(l.file), ev)
 		d.r.Find(finding.Finding{
 			Check: "drift.authorized_key", Subject: s, Severity: finding.High,
 			Title:    fmt.Sprintf("new SSH key for %s (%s)", l.user, comment),
-			Detail:   fmt.Sprintf("A key with fingerprint %s was added to %s since the last scan. Attackers add their own key to keep access.", fp, l.file),
-			Evidence: map[string]any{"user": l.user, "file": l.file, "fingerprint": fp},
+			Detail:   fmt.Sprintf("A key with fingerprint %s was added to %s since the last scan. Attackers add their own key to keep access.\n\n%s: %s", fp, l.file, l.file, meta),
+			Evidence: ev,
 		})
 	}
 }
