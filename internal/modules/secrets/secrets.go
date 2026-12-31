@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 // Package secrets finds exposed secrets and checks access keys:
-// world-readable .env files and private keys, SSH keys without a
-// passphrase, tokens in shell history and the authorized_keys inventory.
+// readable .env files and private keys, cleartext credentials in scripts
+// and config files, SSH keys without a passphrase, tokens in shell history
+// and the authorized_keys inventory.
 package secrets
 
 import (
@@ -40,7 +41,10 @@ func (m *Module) Run(ctx context.Context, env *scan.Env, r *scan.Reporter) error
 	if err := rules.RunFor(ctx, env, r, m.Name()); err != nil {
 		r.Error(err)
 	}
-	checkSecretFiles(env, r, idx)
+	acc := newAccess(env)
+	checkSecretFiles(env, r, idx, acc)
+	checkConfigFile(env, r, acc)
+	checkContent(env, r, idx, acc)
 	checkSSHKeys(env, r, idx)
 	checkHistories(env, r, idx)
 	checkAuthorizedKeys(env, r, idx)
@@ -79,58 +83,59 @@ func maxSize(env *scan.Env) int64 {
 	return 1 << 20
 }
 
-func isUnderSSHDir(p string) bool { return strings.Contains(p, "/.ssh/") }
+func isKeyStoreName(name string) bool {
+	for _, ext := range []string{".p12", ".pfx", ".jks", ".keystore", ".kdbx"} {
+		if strings.HasSuffix(name, ext) {
+			return true
+		}
+	}
+	return false
+}
 
-func checkSecretFiles(env *scan.Env, r *scan.Reporter, idx *fswalk.Index) {
-	limit := maxSize(env)
+// isKeyName reports names that only matter when they hold a private key.
+func isKeyName(name string) bool {
+	return strings.HasSuffix(name, ".pem") || strings.HasSuffix(name, ".key") || strings.HasPrefix(name, "id_")
+}
+
+// checkSecretFiles reports candidate files that other users can read and
+// that really hold secrets: a private key header, a key store, or
+// credential markers in files named like .env, .npmrc or .netrc.
+func checkSecretFiles(env *scan.Env, r *scan.Reporter, idx *fswalk.Index, acc *access) {
+	limit := min(maxSize(env), 64<<10)
 	exposed := 0
 	for _, e := range idx.Secrets {
-		if e.Size == 0 || isUnderSSHDir(e.Path) && !e.WorldReadable() && !e.GroupReadable() {
+		if e.Size == 0 || !e.WorldReadable() && !e.GroupReadable() {
 			continue
 		}
 		name := path.Base(e.Path)
-		head, err := readHead(env, e.Path, min(limit, 64<<10))
+		head, err := readHead(env, e.Path, limit)
 		if err != nil {
 			continue
 		}
 		kind := ClassifyPrivateKey(head)
-		binaryStore := strings.HasSuffix(name, ".p12") || strings.HasSuffix(name, ".pfx") ||
-			strings.HasSuffix(name, ".jks") || strings.HasSuffix(name, ".keystore") || strings.HasSuffix(name, ".kdbx")
-		isPEMOnly := (strings.HasSuffix(name, ".pem") || strings.HasSuffix(name, ".key")) && kind == NotKey
-		if isPEMOnly {
-			continue // certificates and public keys
-		}
-		var sev finding.Severity
 		var what string
+		var sev, groupSev finding.Severity
+		group := false
 		switch {
-		case kind != NotKey && e.WorldReadable():
-			sev, what = finding.Critical, "private key"
-		case kind != NotKey && e.GroupReadable() && e.GID != 0:
-			sev, what = finding.High, "private key"
 		case kind != NotKey:
-			continue
-		case e.WorldReadable() && binaryStore:
-			sev, what = finding.Medium, "key store"
-		case e.WorldReadable():
-			sev, what = finding.High, "secrets file"
+			what, sev, groupSev, group = "private key", finding.Critical, finding.High, true
+		case isKeyStoreName(name):
+			what, sev = "key store", finding.Medium
+		case isKeyName(name):
+			continue // certificates, public keys and other non-key content
+		case hasCredentials(name, head):
+			what, sev = "secrets file", finding.High
 		default:
+			continue // no credentials in it
+		}
+		x := acc.exposure(e, group)
+		if x == exposedNone {
 			continue
 		}
 		exposed++
-		who := "every local user"
-		if !e.WorldReadable() {
-			who = fmt.Sprintf("members of group %d", e.GID)
-		}
 		r.AddTotal(1)
-		r.Find(finding.Finding{
-			Check:    "secrets.readable",
-			Subject:  e.Path,
-			Severity: sev,
-			Title:    fmt.Sprintf("%s %s is readable by %s", what, e.Path, who),
-			Detail: fmt.Sprintf("%s (mode %04o) can be read by %s. Any compromised service account "+
-				"or local user gets the credentials in it.", e.Path, e.Mode.Perm(), who),
-			Evidence: map[string]any{"mode": fmt.Sprintf("%04o", e.Mode.Perm()), "uid": e.UID, "gid": e.GID},
-		})
+		r.Find(exposureFinding("secrets.readable", e, x, what, sev, groupSev,
+			"Any compromised service account or local user gets the credentials in it."))
 	}
 	if exposed == 0 {
 		r.AddTotal(1)

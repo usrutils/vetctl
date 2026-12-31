@@ -105,6 +105,7 @@ func checkOSPackages(ctx context.Context, env *scan.Env, r *scan.Reporter, fc *f
 	var reboot []finding.Finding
 	unfixedPkgs := 0
 	for _, g := range groups {
+		settleFixed(g.vulns, g.version, g.manager)
 		g.vulns = dedupe(g.vulns, g.manager)
 		if isKernelGroup(g) {
 			if fixed := splitRebootFixed(g, pendingKernel); len(fixed) > 0 && len(reboot) == 0 {
@@ -140,8 +141,18 @@ func checkOSPackages(ctx context.Context, env *scan.Env, r *scan.Reporter, fc *f
 	p.loadEPSS(all)
 	r.AddTotal(len(vulnerable) - 1)
 	sort.Slice(vulnerable, func(i, j int) bool { return vulnerable[i].source < vulnerable[j].source })
+	sources := map[string]int{}
 	for _, g := range vulnerable {
-		r.Find(osFinding(env, p, g))
+		sources[g.source]++
+	}
+	for _, g := range vulnerable {
+		f := osFinding(env, p, g)
+		// Two installed versions of one source package get one finding
+		// each; the version, never the lead CVE, tells them apart.
+		if sources[g.source] > 1 {
+			f.Subject += "@" + g.version
+		}
+		r.Find(f)
 	}
 }
 

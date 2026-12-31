@@ -86,6 +86,16 @@ type Vuln struct {
 	Fixed      string           `json:"fixed,omitempty"` // first fixed version for the queried package, if known
 	References []string         `json:"references,omitempty"`
 	Published  time.Time        `json:"published,omitzero"`
+
+	// Fixes are all fixed versions for the queried package and ecosystem,
+	// one per affected range; the caller picks the one above the installed
+	// version.
+	Fixes []string `json:"fixes,omitempty"`
+	// OtherFix is a fixed version from a related ecosystem (another
+	// release of the same distribution), set only when the queried
+	// ecosystem has none. It cannot be installed here.
+	OtherFix    string `json:"other_fix,omitempty"`
+	OtherFixEco string `json:"other_fix_ecosystem,omitempty"`
 }
 
 var cveRe = regexp.MustCompile(`CVE-\d{4}-\d{4,}`)

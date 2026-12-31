@@ -100,13 +100,19 @@ type FilesystemDeep struct {
 
 // Vulns configures the vulnerability module.
 type Vulns struct {
-	AppDependencies bool     `toml:"app_dependencies"`
-	EOL             bool     `toml:"eol"`
-	EOLWarn         Duration `toml:"eol_warn"`
-	Runtimes        []string `toml:"runtimes"`
-	EPSSThreshold   float64  `toml:"epss_threshold"`
-	IgnoreUnfixed   bool     `toml:"ignore_unfixed"`
-	Docker          bool     `toml:"docker"`
+	AppDependencies bool `toml:"app_dependencies"`
+	// AppDependenciesInstalled checks a lock file only when its install
+	// directory (node_modules, vendor, .venv, target) exists next to it.
+	AppDependenciesInstalled bool `toml:"app_dependencies_installed"`
+	// AppDependenciesExclude are paths (prefixes or globs) whose lock files
+	// are not checked, without excluding them from the other modules.
+	AppDependenciesExclude []string `toml:"app_dependencies_exclude"`
+	EOL                    bool     `toml:"eol"`
+	EOLWarn                Duration `toml:"eol_warn"`
+	Runtimes               []string `toml:"runtimes"`
+	EPSSThreshold          float64  `toml:"epss_threshold"`
+	IgnoreUnfixed          bool     `toml:"ignore_unfixed"`
+	Docker                 bool     `toml:"docker"`
 }
 
 // Docker configures access to the Docker engine and registries.
@@ -209,6 +215,9 @@ type GeoIP struct {
 type Secrets struct {
 	HistoryPatterns []string `toml:"history_patterns"`
 	MaxFileSize     int64    `toml:"max_file_size"`
+	// ContentScan searches readable scripts and config files for
+	// credentials assigned in clear text.
+	ContentScan bool `toml:"content_scan"`
 }
 
 // Trust configures the software trust module.
@@ -382,13 +391,14 @@ func Default() *Config {
 			},
 		},
 		Vulns: Vulns{
-			AppDependencies: true,
-			IgnoreUnfixed:   true,
-			EOL:             true,
-			EOLWarn:         D(90 * 24 * time.Hour),
-			Runtimes:        []string{"python", "nodejs", "php", "go", "ruby", "java"},
-			EPSSThreshold:   0.1,
-			Docker:          true,
+			AppDependencies:          true,
+			AppDependenciesInstalled: true,
+			IgnoreUnfixed:            true,
+			EOL:                      true,
+			EOLWarn:                  D(90 * 24 * time.Hour),
+			Runtimes:                 []string{"python", "nodejs", "php", "go", "ruby", "java"},
+			EPSSThreshold:            0.1,
+			Docker:                   true,
 		},
 		Docker: Docker{
 			Socket:       "/var/run/docker.sock",
@@ -422,7 +432,7 @@ func Default() *Config {
 			MaxKnownIPs: 1000,
 			GeoIP:       GeoIP{MaxAge: D(30 * 24 * time.Hour)},
 		},
-		Secrets: Secrets{MaxFileSize: 1 << 20},
+		Secrets: Secrets{MaxFileSize: 1 << 20, ContentScan: true},
 		Trust: Trust{
 			Integrity:  true,
 			BinaryDirs: []string{"/usr/bin", "/usr/sbin", "/bin", "/sbin", "/usr/local/bin", "/usr/local/sbin"},

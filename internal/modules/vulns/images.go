@@ -105,6 +105,7 @@ func imageFinding(ctx context.Context, env *scan.Env, r *scan.Reporter, fc *feed
 	}
 	all := [][]feeds.Vuln{}
 	for _, h := range hits {
+		settleFixed(h.vulns, h.version, h.manager)
 		h.vulns = dedupe(h.vulns, h.manager)
 		all = append(all, h.vulns)
 	}

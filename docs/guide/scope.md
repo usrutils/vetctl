@@ -19,9 +19,10 @@ number of images.
 ## Filesystem scope
 
 The filesystem walk is shared by several checks: SUID and SGID binaries,
-world-readable secrets (`.env`, private keys), world-writable files, shell
-histories, lock files for app dependencies and binaries outside the package
-manager. The filesystem is walked once per scan.
+readable secrets (`.env`, private keys, cleartext passwords in scripts and
+config files), world-writable files, shell histories, lock files for app
+dependencies and binaries outside the package manager. The filesystem is
+walked once per scan.
 
 ### Default: high-risk directories
 

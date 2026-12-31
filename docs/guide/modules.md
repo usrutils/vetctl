@@ -31,6 +31,17 @@ A scan runs these modules in order. Run only some with
   matching: distros backport fixes, so NVD version ranges cause false positives.
 - Application dependencies from `go.sum`, `package-lock.json`,
   `requirements.txt` and `Cargo.lock` inside the [filesystem scope](scope.md).
+  A lock file is checked only when its dependencies were installed next to it
+  (`node_modules`, `vendor`, `.venv`, `venv`, `site-packages` or `target`), so
+  apps that ship a prebuilt bundle do not report code that is not on the
+  machine. Turn this off with `vulns.app_dependencies_installed = false`, and
+  leave single paths out with `vulns.app_dependencies_exclude`.
+- A dependency found in several lock files is one finding that lists every
+  location. Its ID is built from the ecosystem, name and version, so a newly
+  published CVE does not turn it into a new finding or drop an accepted risk.
+- Each CVE shows the lowest fixed version above the installed one. When only
+  another release of the distribution has a fix, the finding says so instead
+  of naming a version you cannot install.
 - End of life for the OS and runtimes (Python, Node.js, PHP, Go, Ruby, Java)
   from [endoflife.date](https://endoflife.date).
 - Packages inside Docker images with `--docker-deep`.
@@ -77,7 +88,19 @@ and inside containers. See [Docker, nginx, Apache, NPM](apps.md).
 
 ## secrets
 
-- World-readable `.env` files, private keys and credential files.
+- Readable `.env` files, private keys and credential files. Files are
+  judged by content: a key file needs a `BEGIN ... PRIVATE KEY` header
+  (certificates are not keys), and files such as `.npmrc`, `.netrc` or
+  `.git-credentials` are only reported when they contain credentials.
+- A file is only reported as readable by other users when every parent
+  directory lets them in. A too permissive mode behind a closed directory
+  is reported as low. Keys readable by the `ssl-cert` group, as Debian and
+  Ubuntu ship them, are not reported.
+- Passwords, tokens and API keys assigned in clear text in readable scripts
+  and config files (`.py`, `.sh`, `.conf`, `.yml` and similar), ignoring
+  placeholders and environment lookups. Turn it off with
+  `secrets.content_scan`.
+- vetctl's own config file when other users can read it.
 - SSH private keys without a passphrase.
 - Tokens and passwords in shell and REPL history files (shown masked).
 - `authorized_keys` inventory, weak key types and sizes.

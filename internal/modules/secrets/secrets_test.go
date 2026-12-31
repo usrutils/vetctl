@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/usrutils/vetctl/internal/finding"
 	"github.com/usrutils/vetctl/internal/scan"
 	"github.com/usrutils/vetctl/internal/sysx"
+	"github.com/usrutils/vetctl/packaging"
 )
 
 func write(t *testing.T, root, p, data string, mode os.FileMode) {
@@ -173,5 +175,162 @@ func TestModule(t *testing.T) {
 		if strings.Contains(f.Detail, "abcdefghijklmnopqrstuvwxyz") {
 			t.Errorf("secret leaked into finding: %s", f.Detail)
 		}
+	}
+}
+
+// runScan runs the module on root with the given scan paths and returns
+// the findings by "check subject".
+func runScan(t *testing.T, root string, paths []string, mod func(*config.Config)) map[string]finding.Finding {
+	t.Helper()
+	cfg := config.Default()
+	cfg.Filesystem.Paths = paths
+	cfg.Rules.Dir = ""
+	if mod != nil {
+		mod(cfg)
+	}
+	env := &scan.Env{Config: cfg, FS: sysx.FS{Root: root}, Run: sysx.NewFake()}
+	rep := (&scan.Engine{Modules: []scan.Module{New()}}).Run(context.Background(), env)
+	got := map[string]finding.Finding{}
+	for _, f := range rep.Findings {
+		got[f.Check+" "+f.Subject] = f
+	}
+	return got
+}
+
+func chmod(t *testing.T, root, p string, mode os.FileMode) {
+	t.Helper()
+	if err := os.Chmod(filepath.Join(root, p), mode); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUnreachableFileIsDowngraded(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "/home/bob/.env", "API_TOKEN=abcdef123456\n", 0o644)
+	write(t, root, "/home/bob/tls.key", "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n", 0o644)
+	write(t, root, "/home/bob/app/deploy.py", "DB_PASSWORD = \"hunter22x\"\n", 0o644)
+	chmod(t, root, "/home/bob", 0o700)
+
+	got := runScan(t, root, []string{"/home"}, nil)
+	for _, k := range []string{"secrets.readable /home/bob/.env", "secrets.readable /home/bob/tls.key", "secrets.content /home/bob/app/deploy.py"} {
+		f, ok := got[k]
+		if !ok {
+			t.Errorf("missing %s", k)
+			continue
+		}
+		if f.Severity != finding.Low || !strings.Contains(f.Title, "protected by directory permissions") {
+			t.Errorf("%s: severity %s, title %q, want low and protected", k, f.Severity, f.Title)
+		}
+	}
+}
+
+func TestDistroKeyGroupAllowed(t *testing.T) {
+	root := t.TempDir()
+	key := "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n"
+	write(t, root, "/etc/ssl/private/site.key", key, 0o640)
+	chmod(t, root, "/etc/ssl/private", 0o710)
+	st, err := os.Stat(filepath.Join(root, "/etc/ssl/private/site.key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gid := entryOf("/x", st).GID
+	if gid == 0 {
+		t.Skip("test files are owned by group 0")
+	}
+	const subject = "secrets.readable /etc/ssl/private/site.key"
+
+	// Without the group known, a group-readable key is reported.
+	got := runScan(t, root, []string{"/etc/ssl"}, nil)
+	if f, ok := got[subject]; !ok || f.Severity != finding.High {
+		t.Fatalf("without ssl-cert group: %+v, want high", f)
+	}
+
+	write(t, root, "/etc/group", "root:x:0:\nssl-cert:x:"+strconv.Itoa(int(gid))+":\n", 0o644)
+	got = runScan(t, root, []string{"/etc/ssl"}, nil)
+	if f, ok := got[subject]; ok {
+		t.Errorf("key in ssl-cert group reported: %+v", f)
+	}
+}
+
+func TestSecretFilesNeedContent(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "/srv/a/.npmrc", "# Copyright 2026 Example Corp\n# Licensed under the MIT license\nengine-strict=false\n", 0o644)
+	write(t, root, "/srv/b/.npmrc", "//registry.npmjs.org/:_authToken=npm_abcdef1234567890\n", 0o644)
+	write(t, root, "/srv/c/.npmrc", "//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n", 0o644)
+	write(t, root, "/srv/d/.netrc", "machine example.com\n  login bob\n  password s3cretpw\n", 0o644)
+	write(t, root, "/srv/e/server.key", "-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----\n", 0o644)
+	write(t, root, "/srv/f/id_rsa", "not a key\n", 0o644)
+
+	got := runScan(t, root, []string{"/srv"}, nil)
+	for _, k := range []string{"secrets.readable /srv/b/.npmrc", "secrets.readable /srv/d/.netrc"} {
+		if f, ok := got[k]; !ok || f.Severity != finding.High {
+			t.Errorf("%s: %+v, want high", k, f)
+		}
+	}
+	for _, k := range []string{"/srv/a/.npmrc", "/srv/c/.npmrc", "/srv/e/server.key", "/srv/f/id_rsa"} {
+		if f, ok := got["secrets.readable "+k]; ok {
+			t.Errorf("unexpected finding for %s: %s", k, f.Title)
+		}
+	}
+}
+
+func TestContentScan(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "/home/alice/tools/sync.py", `import os
+DB_PASSWORD = "hunter22x"
+api_key = os.environ["API_KEY"]
+token = os.getenv("TOKEN")
+`, 0o664)
+	write(t, root, "/home/alice/tools/env.py", `import os
+password = os.environ.get("PASSWORD")
+secret = "changeme"
+# password = "commented123"
+password_hash = "abcdef123456"
+`, 0o664)
+	write(t, root, "/home/alice/tools/run.sh", "export MYSQL_PASSWORD=Sup3rSecret\n", 0o644)
+
+	got := runScan(t, root, []string{"/home"}, nil)
+	f, ok := got["secrets.content /home/alice/tools/sync.py"]
+	if !ok {
+		t.Fatalf("cleartext password in sync.py not found: %v", got)
+	}
+	if f.Severity == finding.Low || strings.Contains(f.Detail, "hunter22x") {
+		t.Errorf("sync.py finding: %s %s", f.Severity, f.Detail)
+	}
+	if lines, _ := f.Evidence["lines"].([]int); len(lines) != 1 || lines[0] != 2 {
+		t.Errorf("lines = %v, want [2]", f.Evidence["lines"])
+	}
+	if _, ok := got["secrets.content /home/alice/tools/run.sh"]; !ok {
+		t.Error("cleartext password in run.sh not found")
+	}
+	if f, ok := got["secrets.content /home/alice/tools/env.py"]; ok {
+		t.Errorf("environment lookups reported: %s", f.Detail)
+	}
+
+	got = runScan(t, root, []string{"/home"}, func(c *config.Config) { c.Secrets.ContentScan = false })
+	if _, ok := got["secrets.content /home/alice/tools/sync.py"]; ok {
+		t.Error("content scan ran with content_scan = false")
+	}
+}
+
+func TestConfigFileReadable(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "/etc/vetctl/config.toml", string(packaging.ExampleConfig), 0o644)
+	cfgPath := func(c *config.Config) { c.Path = "/etc/vetctl/config.toml" }
+	got := runScan(t, root, []string{"/srv"}, cfgPath)
+	if f, ok := got["secrets.config /etc/vetctl/config.toml"]; !ok || f.Severity != finding.Medium {
+		t.Errorf("world-readable config: %+v, want medium", f)
+	}
+
+	write(t, root, "/etc/vetctl/config.toml", "[notify]\npassword = \"inline-secret\"\n", 0o644)
+	got = runScan(t, root, []string{"/srv"}, cfgPath)
+	if f, ok := got["secrets.config /etc/vetctl/config.toml"]; !ok || f.Severity != finding.High {
+		t.Errorf("config with inline credentials: %+v, want high", f)
+	}
+
+	chmod(t, root, "/etc/vetctl/config.toml", 0o600)
+	got = runScan(t, root, []string{"/srv"}, cfgPath)
+	if f, ok := got["secrets.config /etc/vetctl/config.toml"]; ok {
+		t.Errorf("0600 config reported: %s", f.Title)
 	}
 }

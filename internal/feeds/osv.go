@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -447,16 +448,26 @@ func toVuln(rec *osvRecord, p Package) Vuln {
 		sev = finding.Medium
 	}
 	v.Severity = sev
-	v.Fixed = fixedVersion(rec, p)
+	v.Fixes, v.OtherFix, v.OtherFixEco = fixedVersions(rec, p)
+	if len(v.Fixes) > 0 {
+		v.Fixed = v.Fixes[0]
+	}
 	return v
 }
 
-// fixedVersion returns the first "fixed" event for the queried package.
-func fixedVersion(rec *osvRecord, p Package) string {
-	var fallback string
+// fixedVersions returns every "fixed" event for the queried package in the
+// queried ecosystem. When there is none, it returns the first fixed version
+// from a related ecosystem (e.g. Debian:13 for a Debian:12 query) as other,
+// which is not a fix the queried system can install.
+func fixedVersions(rec *osvRecord, p Package) (fixes []string, other, otherEco string) {
 	for _, a := range rec.Affected {
-		nameOK := a.Package.Name == p.Name
-		ecoOK := ecosystemMatch(a.Package.Ecosystem, p.Ecosystem)
+		if a.Package.Name != p.Name {
+			continue
+		}
+		exact := a.Package.Ecosystem == p.Ecosystem
+		if !exact && !ecosystemMatch(a.Package.Ecosystem, p.Ecosystem) {
+			continue
+		}
 		for _, r := range a.Ranges {
 			if r.Type == "GIT" {
 				continue
@@ -466,16 +477,19 @@ func fixedVersion(rec *osvRecord, p Package) string {
 				if !ok || f == "" {
 					continue
 				}
-				if nameOK && a.Package.Ecosystem == p.Ecosystem {
-					return f
-				}
-				if nameOK && ecoOK && fallback == "" {
-					fallback = f
+				switch {
+				case exact && !slices.Contains(fixes, f):
+					fixes = append(fixes, f)
+				case !exact && other == "":
+					other, otherEco = f, a.Package.Ecosystem
 				}
 			}
 		}
 	}
-	return fallback
+	if len(fixes) > 0 {
+		other, otherEco = "", ""
+	}
+	return fixes, other, otherEco
 }
 
 func firstLine(s string) string {

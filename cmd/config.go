@@ -81,7 +81,8 @@ unless --overwrite is given.`,
 			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 				return writeErr(path, err)
 			}
-			if err := report.AtomicWrite(path, data, 0o644); err != nil {
+			// The config can hold notification passwords and tokens.
+			if err := report.AtomicWrite(path, data, 0o600); err != nil {
 				return writeErr(path, err)
 			}
 			if !a.quiet {

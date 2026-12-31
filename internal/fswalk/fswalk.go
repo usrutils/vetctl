@@ -49,6 +49,7 @@ type Index struct {
 	Secrets       []Entry // .env, private keys, credential files
 	Histories     []Entry // shell and REPL history files
 	Executables   []Entry // regular files with an exec bit
+	Texts         []Entry // small group or world readable scripts and config files
 	SSHDirs       []string
 	Errors        []error
 }
@@ -98,6 +99,34 @@ func IsSecretName(name string) bool {
 
 // IsHistoryName reports whether a file name is a shell or REPL history.
 func IsHistoryName(name string) bool { return matchAny(name, historyNames) }
+
+// MaxTextSize is the largest file indexed in Texts.
+const MaxTextSize = 64 << 10
+
+var textExts = []string{
+	".py", ".sh", ".bash", ".zsh", ".rb", ".pl", ".php", ".js", ".mjs", ".cjs", ".ts",
+	".conf", ".cfg", ".cnf", ".ini", ".yml", ".yaml", ".toml", ".json", ".properties",
+}
+
+// packageDirs hold code installed by package managers, not local secrets.
+var packageDirs = []string{"/site-packages/", "/dist-packages/", "/usr/share/", "/usr/lib/"}
+
+// IsTextCandidate reports whether a file should be searched for cleartext
+// credentials: a small script or config file that others may read.
+func IsTextCandidate(p string, mode fs.FileMode, size int64) bool {
+	if size <= 0 || size > MaxTextSize || mode.Perm()&0o044 == 0 {
+		return false
+	}
+	if !slices.Contains(textExts, strings.ToLower(path.Ext(p))) {
+		return false
+	}
+	for _, d := range packageDirs {
+		if strings.Contains(p, d) {
+			return false
+		}
+	}
+	return true
+}
 
 // FromEnv builds the walker for the current scan: shallow scope by default,
 // the whole filesystem minus exclusions with --fs-deep.
@@ -246,6 +275,8 @@ func (w *Walker) Index(ctx context.Context) (*Index, error) {
 			idx.Histories = append(idx.Histories, e)
 		case IsSecretName(name):
 			idx.Secrets = append(idx.Secrets, e)
+		case IsTextCandidate(p, m, e.Size):
+			idx.Texts = append(idx.Texts, e)
 		}
 		return nil
 	})

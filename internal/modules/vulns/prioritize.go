@@ -112,6 +112,31 @@ func dedupe(vs []feeds.Vuln, manager string) []feeds.Vuln {
 	return out
 }
 
+// settleFixed sets each vulnerability's Fixed to the lowest fixed version
+// above the installed one. A record can list one fix per release branch
+// (5.7.3 for 5.x, 7.0.8 for 7.x); the first one can be below the installed
+// version and would read as a downgrade. When no fix is above the installed
+// version, Fixed is cleared: the affected range has no fix yet.
+func settleFixed(vs []feeds.Vuln, installed, manager string) {
+	for i := range vs {
+		v := &vs[i]
+		cands := v.Fixes
+		if len(cands) == 0 && v.Fixed != "" {
+			cands = []string{v.Fixed}
+		}
+		best := ""
+		for _, c := range cands {
+			if inventory.Compare(manager, c, installed) <= 0 {
+				continue
+			}
+			if best == "" || inventory.Compare(manager, c, best) < 0 {
+				best = c
+			}
+		}
+		v.Fixed = best
+	}
+}
+
 // displayID returns the CVE ID if there is one, else the record ID.
 func displayID(v feeds.Vuln) string {
 	if c := v.CVEs(); len(c) > 0 {
@@ -226,8 +251,11 @@ func (p *prioritizer) vulnLines(vs []feeds.Vuln, limit int) string {
 			meta = append(meta, "KEV: actively exploited")
 		}
 		fix := "no fix yet"
-		if v.Fixed != "" {
+		switch {
+		case v.Fixed != "":
 			fix = "fixed in " + v.Fixed
+		case v.OtherFix != "":
+			fix = fmt.Sprintf("no fix for this release yet (fixed in %s as %s)", v.OtherFixEco, v.OtherFix)
 		}
 		line := fmt.Sprintf("%s (%s), %s", displayID(v), strings.Join(meta, ", "), fix)
 		if v.Summary != "" {

@@ -16,6 +16,7 @@ import (
 
 	"github.com/usrutils/vetctl/internal/fswalk"
 	"github.com/usrutils/vetctl/internal/scan"
+	"github.com/usrutils/vetctl/internal/sysx"
 )
 
 // maxLockFile is the largest lock file read.
@@ -56,6 +57,34 @@ func skipDepDir(p, name string) bool {
 	p += "/"
 	for _, frag := range skipDirPaths {
 		if strings.Contains(p, frag) {
+			return true
+		}
+	}
+	return false
+}
+
+// installDirs are the directories that show a lock file's dependencies were
+// installed next to it. A lock file without one only describes software
+// that is not on the machine (for example an app that ships a prebuilt
+// bundle), so upgrading anything here cannot change it.
+var installDirs = map[string][]string{
+	"package-lock.json": {"node_modules"},
+	"go.sum":            {"vendor"},
+	"go.mod":            {"vendor"},
+	"requirements.txt":  {".venv", "venv", "site-packages"},
+	"Cargo.lock":        {"target"},
+}
+
+// InstallDirs lists the directories that count as an installation of the
+// dependencies in a lock file with the given base name.
+func InstallDirs(lockName string) []string { return installDirs[lockName] }
+
+// DependenciesInstalled reports whether the dependencies of a lock file
+// were installed: one of its install directories exists next to it.
+func DependenciesInstalled(fsys sysx.FS, file string) bool {
+	dir := path.Dir(file)
+	for _, d := range installDirs[path.Base(file)] {
+		if fi, err := fsys.Stat(path.Join(dir, d)); err == nil && fi.IsDir() {
 			return true
 		}
 	}

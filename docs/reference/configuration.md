@@ -211,6 +211,21 @@ exclude_names = [".snapshots"]
 # test fixtures) are skipped, because upgrading the server cannot fix them.
 app_dependencies = true
 
+# Check a lock file only when its dependencies were installed next to it:
+# node_modules for package-lock.json, vendor for go.mod and go.sum, .venv,
+# venv or site-packages for requirements.txt, target for Cargo.lock.
+#   true   skip apps that ship a prebuilt bundle and never install the
+#          dependency tree (far fewer findings for code that is not there)
+#   false  check every lock file, e.g. when dependencies are installed
+#          somewhere else, such as system wide with pip
+app_dependencies_installed = true
+
+# Paths whose lock files are not checked, as path prefixes such as
+# /var/www/legacy or globs such as /srv/*/static. Unlike the filesystem
+# exclude list, the other checks (SUID files, secrets, permissions) still
+# cover these paths.
+app_dependencies_exclude = []
+
 # Report an OS release or language runtime that is past (or near) its end of
 # life and no longer gets security fixes. Data from endoflife.date.
 eol = true
@@ -407,6 +422,13 @@ history_patterns = []
 # Files larger than this (bytes) are not searched. Higher finds secrets in
 # big files and makes scans slower.
 max_file_size = 1048576
+
+# Search scripts and config files that other users can read (.py, .sh,
+# .conf, .yml and similar, up to 64 KiB) for passwords, tokens and API keys
+# assigned in clear text. Finds secrets that no file name gives away.
+# Empty values, placeholders and environment lookups are ignored. Set false
+# if test or example values in your code cause too many findings.
+content_scan = true
 
 
 # ---------------------------------------------------------------------------
