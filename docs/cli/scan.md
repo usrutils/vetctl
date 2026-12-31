@@ -22,7 +22,10 @@ Scans limited by software or --module are partial: they are saved but never
 used as the baseline for "changes since last scan".
 
 The live log and progress bar are written to stderr and only shown at an
-interactive terminal. The findings list and summary go to stdout.
+interactive terminal. The findings list and summary go to stdout. After the
+scan, one "notify:" line per configured channel on stderr says whether a
+notification was sent, skipped (nothing new at or above the threshold) or
+failed, so the journal shows what happened with delivery.
 
 ## Examples
 

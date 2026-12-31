@@ -146,7 +146,7 @@ url   = "https://ntfy.sh"
 topic = "my-servers"
 ```
 
-Notifications: ntfy, email (SMTP), Matrix and Pushover, plus a Prometheus textfile for node_exporter. Simple checks can be added as TOML rule files in `/etc/vetctl/rules.d/`.
+Notifications: ntfy, email (SMTP), Matrix and Pushover, plus a Prometheus textfile for node_exporter; `vetctl notify test` checks that every channel delivers. Simple checks can be added as TOML rule files in `/etc/vetctl/rules.d/`.
 
 ## Supported platforms
 

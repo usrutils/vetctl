@@ -220,22 +220,8 @@ func sendEmail(ctx context.Context, t config.Email, m Message) error {
 	if t.Host == "" || t.From == "" || len(t.To) == 0 {
 		return fmt.Errorf("host, from and to are required")
 	}
-	mode := t.TLS
-	if mode == "" {
-		mode = "starttls"
-	}
-	port := t.Port
-	if port == 0 {
-		switch mode {
-		case "tls":
-			port = 465
-		case "none":
-			port = 25
-		default:
-			port = 587
-		}
-	}
-	addr := net.JoinHostPort(t.Host, strconv.Itoa(port))
+	mode, _ := emailMode(t)
+	addr := emailAddr(t)
 	dialer := &net.Dialer{Timeout: 30 * time.Second}
 	tlsCfg := &tls.Config{ServerName: t.Host, MinVersion: tls.VersionTLS12}
 

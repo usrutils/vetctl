@@ -25,6 +25,7 @@ vetctl <command> [arguments] [flags]
 | [`watch`](watch.md) | run the always-on watcher |
 | [`canary`](canary.md) | create and list canary files |
 | [`config`](config.md) | create or check the config file |
+| [`notify test`](notify.md) | send a sample notification through every channel |
 | [`update`](update.md) | self-update, verified with minisign |
 | [`version`](version.md) | print the version |
 | `completion` | shell completion for bash, zsh, fish, PowerShell |

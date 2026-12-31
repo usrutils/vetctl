@@ -40,7 +40,10 @@ Scans limited by software or --module are partial: they are saved but never
 used as the baseline for "changes since last scan".
 
 The live log and progress bar are written to stderr and only shown at an
-interactive terminal. The findings list and summary go to stdout.`,
+interactive terminal. The findings list and summary go to stdout. After the
+scan, one "notify:" line per configured channel on stderr says whether a
+notification was sent, skipped (nothing new at or above the threshold) or
+failed, so the journal shows what happened with delivery.`,
 		Example: `  sudo vetctl scan                      # full scan
   sudo vetctl scan nginx npm            # only nginx and Nginx Proxy Manager
   sudo vetctl scan --deep               # everything, including images and the whole disk
@@ -76,12 +79,19 @@ interactive terminal. The findings list and summary go to stdout.`,
 			if err != nil {
 				if cfg.Notify.OnFailure && !opts.NoNotify && !errors.Is(err, context.Canceled) {
 					host, _ := os.Hostname()
-					_ = notify.Failure(context.Background(), cfg, host, err, scanrun.HTTPClient(cfg))
+					for _, l := range notify.DeliverFailure(context.Background(), cfg, host, err, scanrun.HTTPClient(cfg)) {
+						fmt.Fprintln(a.stderr, l)
+					}
 				}
 				return err
 			}
 			for _, n := range res.Notes {
 				fmt.Fprintln(a.stderr, a.style(a.stderr).Yellow("Note:")+" "+n)
+			}
+			// One line per channel, even with --json or -q: under systemd
+			// stderr goes to the journal, and "skipped" explains a missing alert.
+			for _, l := range res.NotifyLog {
+				fmt.Fprintln(a.stderr, l)
 			}
 			rep := res.Report
 			if a.json {

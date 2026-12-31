@@ -60,6 +60,45 @@ config file:
 - `env:NAME` reads the environment variable `NAME`
 - `file:/path` reads the first line of a file
 
+## Testing delivery
+
+Check every configured channel right after setting it up, instead of
+waiting for the first real finding:
+
+```sh
+vetctl notify test
+```
+
+It sends a clearly labeled sample message through each channel, regardless
+of the threshold, and reports per channel:
+
+```text
+email    smtp.example.com:587         sent   412ms
+ntfy     ntfy.sh/my-servers-8f3k      failed 85ms  HTTP 403: forbidden
+```
+
+It exits with 4 when any channel failed and 5 when none is configured. Use
+`--channel email` to test one kind only and `--json` for one object per
+channel. Secrets given as `env:` or `file:` are resolved as in a scan, so run
+it as the user the scan runs as. See [`vetctl notify`](../cli/notify.md).
+
+## Delivery log
+
+After every scan, vetctl writes one line per configured channel to stderr,
+which reaches the journal under systemd (`journalctl -u vetctl-scan`). It is
+written at normal verbosity and with `--json`, which only uses stdout:
+
+```text
+notify: email, threshold critical, 1 finding matched, sent (smtp.example.com:587, 412ms)
+notify: email, threshold critical, 0 findings matched, skipped
+notify: ntfy, threshold critical, 1 finding matched, failed (ntfy.sh/my-servers-8f3k, 85ms): HTTP 403: forbidden
+```
+
+"skipped" means nothing new reached the threshold, so no alert was due. A
+failed delivery does not change the scan's exit code. When a scan fails and
+`notify.on_failure` is set, the failure notice is logged the same way
+(`notify: email, scan failure notice, sent (...)`).
+
 ## What is sent
 
 ```toml

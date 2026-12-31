@@ -51,6 +51,7 @@ nav = [
     { "watch" = "cli/watch.md" },
     { "canary" = "cli/canary.md" },
     { "config" = "cli/config.md" },
+    { "notify" = "cli/notify.md" },
     { "update" = "cli/update.md" },
     { "version" = "cli/version.md" },
   ] },

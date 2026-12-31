@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/usrutils/vetctl/internal/config"
 	"github.com/usrutils/vetctl/internal/finding"
@@ -243,6 +244,148 @@ func TestEmail(t *testing.T) {
 	for _, want := range []string{"Subject: CRITICAL web1: /dev/sda failing", "Message-ID: <", "Date: ", "To: ops@example.org", "vetctl show " + f.ID} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("missing %q in:\n%s", want, msg)
+		}
+	}
+}
+
+func TestDeliverScanLines(t *testing.T) {
+	var mu sync.Mutex
+	var titles []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		titles = append(titles, r.Header.Get("Title"))
+		mu.Unlock()
+		if strings.HasSuffix(r.URL.Path, "/broken") {
+			http.Error(w, "forbidden topic", http.StatusForbidden)
+			return
+		}
+		w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	cfg := config.Default()
+	cfg.Notify.Threshold = finding.Critical
+	cfg.Notify.Ntfy = []config.Ntfy{{URL: srv.URL, Topic: "alerts"}, {URL: srv.URL, Topic: "broken"}}
+
+	cur := mkReport(fnd("surface", "docker", "port 5432 published", finding.Critical), fnd("config", "x", "y", finding.High))
+	cur.Finalize(nil)
+	out := DeliverScan(context.Background(), cfg, cur, nil, srv.Client())
+	if out.Matched != 1 || len(out.Deliveries) != 2 {
+		t.Fatalf("outcome %+v", out)
+	}
+	lines := out.Lines()
+	host := strings.TrimPrefix(srv.URL, "http://")
+	wantSent := "notify: ntfy, threshold critical, 1 finding matched, sent (" + host + "/alerts, "
+	if !strings.HasPrefix(lines[0], wantSent) || !strings.HasSuffix(lines[0], "ms)") {
+		t.Errorf("sent line %q, want prefix %q", lines[0], wantSent)
+	}
+	wantFail := "notify: ntfy, threshold critical, 1 finding matched, failed (" + host + "/broken, "
+	if !strings.HasPrefix(lines[1], wantFail) || !strings.Contains(lines[1], "HTTP 403: forbidden topic") {
+		t.Errorf("failed line %q", lines[1])
+	}
+	if err := out.Err(); err == nil || !strings.Contains(err.Error(), "ntfy "+host+"/broken: HTTP 403") {
+		t.Errorf("err = %v", err)
+	}
+
+	// Rescan with nothing new: every channel is skipped, nothing is sent.
+	mu.Lock()
+	titles = nil
+	mu.Unlock()
+	again := mkReport(cur.Findings...)
+	again.Finalize(cur)
+	out = DeliverScan(context.Background(), cfg, again, cur, srv.Client())
+	want := []string{
+		"notify: ntfy, threshold critical, 0 findings matched, skipped",
+		"notify: ntfy, threshold critical, 0 findings matched, skipped",
+	}
+	if got := out.Lines(); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("lines %q, want %q", got, want)
+	}
+	if len(titles) != 0 || out.Err() != nil {
+		t.Errorf("skipped scan sent %v, err %v", titles, out.Err())
+	}
+
+	// No channels configured: no lines at all.
+	if got := DeliverScan(context.Background(), config.Default(), cur, nil, nil).Lines(); len(got) != 0 {
+		t.Errorf("lines without channels: %q", got)
+	}
+}
+
+func TestDeliverScanEmailLine(t *testing.T) {
+	addr, data := fakeSMTP(t)
+	h, p, _ := net.SplitHostPort(addr)
+	port, _ := strconv.Atoi(p)
+	cfg := config.Default()
+	cfg.Notify.Email = []config.Email{{Host: h, Port: port, TLS: "none", From: "vetctl@example.org", To: []string{"ops@example.org"}}}
+	cur := mkReport(fnd("disk", "smart", "/dev/sda failing", finding.Critical))
+	cur.Finalize(nil)
+	lines := DeliverScan(context.Background(), cfg, cur, nil, nil).Lines()
+	<-data
+	want := "notify: email, threshold high, 1 finding matched, sent (" + addr + ", "
+	if len(lines) != 1 || !strings.HasPrefix(lines[0], want) {
+		t.Errorf("lines %q, want prefix %q", lines, want)
+	}
+}
+
+func TestSendSample(t *testing.T) {
+	var mu sync.Mutex
+	got := map[string]string{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		got[r.URL.Path] = string(b)
+		mu.Unlock()
+		w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	old := pushoverURL
+	pushoverURL = srv.URL + "/pushover"
+	defer func() { pushoverURL = old }()
+
+	cfg := config.Default()
+	cfg.Notify.Threshold = finding.Critical // the test ignores the threshold
+	cfg.Notify.Ntfy = []config.Ntfy{{URL: srv.URL, Topic: "alerts"}}
+	cfg.Notify.Pushover = []config.Pushover{{Token: "ptok", User: "puser"}}
+	cfg.Notify.Matrix = []config.Matrix{{Homeserver: srv.URL, AccessToken: "env:VETCTL_DEFINITELY_UNSET", RoomID: "!r:example.org"}}
+
+	ds := SendSample(context.Background(), cfg, "web1", "", srv.Client())
+	if len(ds) != 3 {
+		t.Fatalf("deliveries %+v", ds)
+	}
+	byKind := map[string]Delivery{}
+	for _, d := range ds {
+		byKind[d.Channel] = d
+	}
+	if d := byKind["ntfy"]; d.Status != StatusSent || d.Err != nil {
+		t.Errorf("ntfy %+v", d)
+	}
+	if d := byKind["pushover"]; d.Status != StatusSent || d.Target != strings.TrimPrefix(srv.URL, "http://") {
+		t.Errorf("pushover %+v", d)
+	}
+	if d := byKind["matrix"]; d.Status != StatusFailed || d.Err == nil || d.Target != "!r:example.org" {
+		t.Errorf("matrix should fail on the unset token: %+v", d)
+	}
+	if !strings.Contains(got["/alerts"], `sent by "vetctl notify test"`) || !strings.Contains(got["/alerts"], "No finding triggered it") {
+		t.Errorf("sample body %q", got["/alerts"])
+	}
+
+	// Filter by kind.
+	ds = SendSample(context.Background(), cfg, "web1", "ntfy", srv.Client())
+	if len(ds) != 1 || ds[0].Channel != "ntfy" {
+		t.Errorf("filtered deliveries %+v", ds)
+	}
+	if ds := SendSample(context.Background(), cfg, "web1", "email", srv.Client()); len(ds) != 0 {
+		t.Errorf("no email configured, got %+v", ds)
+	}
+}
+
+func TestFormatDuration(t *testing.T) {
+	for d, want := range map[time.Duration]string{
+		412 * time.Millisecond:  "412ms",
+		1234 * time.Millisecond: "1.2s",
+		30 * time.Second:        "30s",
+	} {
+		if got := FormatDuration(d); got != want {
+			t.Errorf("FormatDuration(%v) = %q, want %q", d, got, want)
 		}
 	}
 }

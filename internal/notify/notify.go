@@ -7,7 +7,6 @@ package notify
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -36,10 +35,7 @@ func HasTargets(cfg *config.Config) bool {
 // above the threshold that are new since prev (deduplicated), grouped and
 // formatted as configured. It returns nil when nothing needed sending.
 func Scan(ctx context.Context, cfg *config.Config, rep, prev *report.Report, client *http.Client) error {
-	if !HasTargets(cfg) || rep == nil {
-		return nil
-	}
-	return sendAll(ctx, cfg, client, BuildScanMessages(cfg, rep, prev))
+	return DeliverScan(ctx, cfg, rep, prev, client).Err()
 }
 
 // Failure notifies that a scan failed (crash, feed unreachable).
@@ -47,13 +43,16 @@ func Failure(ctx context.Context, cfg *config.Config, hostname string, cause err
 	if !HasTargets(cfg) || cause == nil {
 		return nil
 	}
-	msg := Message{
+	return sendAll(ctx, cfg, client, []Message{failureMessage(hostname, cause)})
+}
+
+func failureMessage(hostname string, cause error) Message {
+	return Message{
 		Title:    "vetctl scan failed on " + hostname,
 		Body:     fmt.Sprintf("vetctl scan failed on %s: %v", hostname, cause),
 		Severity: finding.High,
 		Tags:     []string{"warning"},
 	}
-	return sendAll(ctx, cfg, client, []Message{msg})
 }
 
 // Event sends one real-time finding from the watcher.
@@ -67,13 +66,18 @@ func Event(ctx context.Context, cfg *config.Config, hostname string, f finding.F
 // BuildScanMessages turns a report into the messages to send. It is
 // exported for tests and previews; an empty result means nothing to send.
 func BuildScanMessages(cfg *config.Config, rep, prev *report.Report) []Message {
+	selected, resolved := selectScan(cfg, rep, prev)
+	return buildScanMessages(cfg, rep, prev, selected, resolved)
+}
+
+// selectScan returns the new active findings at or above the threshold and,
+// with notify.on_resolved, the resolved ones, both sorted by severity.
+func selectScan(cfg *config.Config, rep, prev *report.Report) (selected, resolved []finding.Finding) {
 	n := cfg.Notify
-	host := rep.Host.Hostname
 	newIDs := map[string]bool{}
 	for _, id := range rep.Changes.New {
 		newIDs[id] = true
 	}
-	var selected []finding.Finding
 	for _, f := range rep.Active() {
 		if f.Severity < n.Threshold {
 			continue
@@ -85,7 +89,6 @@ func BuildScanMessages(cfg *config.Config, rep, prev *report.Report) []Message {
 	}
 	finding.SortBySeverity(selected)
 
-	var resolved []finding.Finding
 	if n.OnResolved && prev != nil {
 		gone := map[string]bool{}
 		for _, id := range rep.Changes.Resolved {
@@ -98,6 +101,12 @@ func BuildScanMessages(cfg *config.Config, rep, prev *report.Report) []Message {
 		}
 		finding.SortBySeverity(resolved)
 	}
+	return selected, resolved
+}
+
+func buildScanMessages(cfg *config.Config, rep, prev *report.Report, selected, resolved []finding.Finding) []Message {
+	n := cfg.Notify
+	host := rep.Host.Hostname
 	if len(selected) == 0 && len(resolved) == 0 {
 		return nil
 	}
@@ -239,31 +248,5 @@ func sendAll(ctx context.Context, cfg *config.Config, client *http.Client, msgs 
 	if len(msgs) == 0 {
 		return nil
 	}
-	if client == nil {
-		client = http.DefaultClient
-	}
-	var errs []error
-	for _, m := range msgs {
-		for _, t := range cfg.Notify.Ntfy {
-			if err := sendNtfy(ctx, client, t, m); err != nil {
-				errs = append(errs, fmt.Errorf("ntfy %s: %w", t.Topic, err))
-			}
-		}
-		for _, t := range cfg.Notify.Email {
-			if err := sendEmail(ctx, t, m); err != nil {
-				errs = append(errs, fmt.Errorf("email %s: %w", t.Host, err))
-			}
-		}
-		for _, t := range cfg.Notify.Matrix {
-			if err := sendMatrix(ctx, client, t, m); err != nil {
-				errs = append(errs, fmt.Errorf("matrix %s: %w", t.RoomID, err))
-			}
-		}
-		for _, t := range cfg.Notify.Pushover {
-			if err := sendPushover(ctx, client, t, m); err != nil {
-				errs = append(errs, fmt.Errorf("pushover: %w", err))
-			}
-		}
-	}
-	return errors.Join(errs...)
+	return deliveryErr(deliver(ctx, channels(cfg, client, ""), msgs))
 }

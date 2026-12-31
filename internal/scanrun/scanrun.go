@@ -43,6 +43,9 @@ type Result struct {
 	Previous   *report.Report
 	ReportPath string
 	Notes      []string // things worth telling the user on stderr
+	// NotifyLog has one line per notification channel (sent, skipped or
+	// failed), meant for stderr so it reaches the journal.
+	NotifyLog []string
 }
 
 // UserAgent is sent with every HTTP request.
@@ -187,9 +190,7 @@ func Run(ctx context.Context, cfg *config.Config, opts Options, sink scan.Sink) 
 		res.Notes = append(res.Notes, "prometheus textfile: "+err.Error())
 	}
 	if !opts.NoNotify {
-		if err := notify.Scan(ctx, cfg, rep, prev, env.HTTP); err != nil {
-			res.Notes = append(res.Notes, "notification failed: "+err.Error())
-		}
+		res.NotifyLog = notify.DeliverScan(ctx, cfg, rep, prev, env.HTTP).Lines()
 	}
 	return res, nil
 }
