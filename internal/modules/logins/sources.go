@@ -39,7 +39,7 @@ type fileCursor struct {
 }
 
 // maxRead caps how much of one log file is read per scan.
-const maxRead = 256 << 20
+const maxRead = 64 << 20
 
 var authLogs = []string{"/var/log/auth.log", "/var/log/secure", "/var/log/messages"}
 

@@ -52,6 +52,22 @@ type Index struct {
 	Texts         []Entry // small group or world readable scripts and config files
 	SSHDirs       []string
 	Errors        []error
+	// Capped is set when a list reached MaxIndexEntries and later matches
+	// were left out.
+	Capped bool
+}
+
+// MaxIndexEntries caps each list in the index. A tree where every file
+// matches (a share mounted with mode 0777 makes every file executable)
+// must not grow the index without bound.
+const MaxIndexEntries = 100_000
+
+func (idx *Index) add(list *[]Entry, e Entry) {
+	if len(*list) >= MaxIndexEntries {
+		idx.Capped = true
+		return
+	}
+	*list = append(*list, e)
 }
 
 // Walker walks a set of roots with exclusions.
@@ -108,8 +124,14 @@ var textExts = []string{
 	".conf", ".cfg", ".cnf", ".ini", ".yml", ".yaml", ".toml", ".json", ".properties",
 }
 
-// packageDirs hold code installed by package managers, not local secrets.
-var packageDirs = []string{"/site-packages/", "/dist-packages/", "/usr/share/", "/usr/lib/"}
+// packageDirs hold code installed by package managers or vendored into an
+// app, and translations: application source, not local secrets.
+var packageDirs = []string{
+	"/site-packages/", "/dist-packages/", "/usr/share/", "/usr/lib/",
+	"/vendor/", "/3rdparty/", "/third_party/", "/thirdparty/", "/node_modules/",
+	"/bower_components/", "/dist/", "/build/", "/.git/",
+	"/l10n/", "/locale/", "/locales/", "/i18n/", "/lang/", "/translations/",
+}
 
 // IsTextCandidate reports whether a file should be searched for cleartext
 // credentials: a small script or config file that others may read.
@@ -262,21 +284,21 @@ func (w *Walker) Index(ctx context.Context) (*Index, error) {
 		}
 		m := info.Mode()
 		if m&(fs.ModeSetuid|fs.ModeSetgid) != 0 {
-			idx.SUID = append(idx.SUID, e)
+			idx.add(&idx.SUID, e)
 		}
 		if m.Perm()&0o002 != 0 {
-			idx.WorldWritable = append(idx.WorldWritable, e)
+			idx.add(&idx.WorldWritable, e)
 		}
 		if m.Perm()&0o111 != 0 {
-			idx.Executables = append(idx.Executables, e)
+			idx.add(&idx.Executables, e)
 		}
 		switch {
 		case IsHistoryName(name):
-			idx.Histories = append(idx.Histories, e)
+			idx.add(&idx.Histories, e)
 		case IsSecretName(name):
-			idx.Secrets = append(idx.Secrets, e)
+			idx.add(&idx.Secrets, e)
 		case IsTextCandidate(p, m, e.Size):
-			idx.Texts = append(idx.Texts, e)
+			idx.add(&idx.Texts, e)
 		}
 		return nil
 	})

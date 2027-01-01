@@ -102,6 +102,15 @@ exit_codes = "severity"
 # it on slow machines; lower it to make a hung command fail sooner.
 command_timeout = "2m"
 
+# Stop the scan when vetctl itself uses more memory than this, so a scan
+# that runs away (a huge directory tree, an enormous log) fails with an error
+# instead of pushing the server into swap or the OOM killer. Sizes like
+# 512MiB, 1GiB or 2GiB; "0" turns the guard off.
+#   lower   protects small machines better; a big scan may be stopped early
+#   higher  for hosts with very large trees or --docker-deep on many images
+# The packaged systemd unit also caps the scan at 2G as a second line.
+memory_limit = "1GiB"
+
 
 # ---------------------------------------------------------------------------
 # Feeds: vulnerability and threat data downloaded from the internet. All

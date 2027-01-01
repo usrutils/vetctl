@@ -23,16 +23,21 @@ func depManager(eco string) string { return "semver:" + eco }
 
 func checkAppDependencies(ctx context.Context, env *scan.Env, r *scan.Reporter, fc *feeds.Client, p *prioritizer) {
 	r.AddTotal(1)
-	deps, err := inventory.AppDependencies(ctx, env)
+	search, err := inventory.AppDependencySearch(ctx, env)
 	if err != nil {
 		r.Error(fmt.Errorf("app dependencies: %w", err))
 		r.Done()
 		return
 	}
-	if len(env.Opts.Targets) > 0 {
-		deps = slices.DeleteFunc(deps, func(d inventory.Dependency) bool { return !env.Opts.MatchesTarget(d.Name) })
+	logSkipped(r, search.Excluded, search.NotInstalled)
+	if n := len(search.Unread); n > 0 {
+		r.Warn("more than %d distinct app dependencies found; %d lock %s not read, starting with %s (leave data and backup trees out with vulns.app_dependencies_exclude)",
+			inventory.MaxAppDeps, n, plural(n, "file was", "files were"), search.Unread[0])
 	}
-	deps = selectDeps(env, r, deps)
+	deps := search.Deps
+	if len(env.Opts.Targets) > 0 {
+		deps = slices.DeleteFunc(slices.Clone(deps), func(d inventory.Dependency) bool { return !env.Opts.MatchesTarget(d.Name) })
+	}
 	if len(deps) == 0 {
 		r.Debug("no lock files with installed dependencies found")
 		r.Done()
@@ -86,10 +91,8 @@ func checkAppDependencies(ctx context.Context, env *scan.Env, r *scan.Reporter, 
 	}
 }
 
-// selectDeps drops dependencies from excluded paths and, unless disabled,
-// from lock files whose dependencies were never installed.
-func selectDeps(env *scan.Env, r *scan.Reporter, deps []inventory.Dependency) []inventory.Dependency {
-	keep, excluded, notInstalled := filterDeps(env, deps)
+// logSkipped reports the lock files the search left out (unread).
+func logSkipped(r *scan.Reporter, excluded, notInstalled []string) {
 	if len(excluded) > 0 {
 		r.Debug("skipping %d lock %s in vulns.app_dependencies_exclude", len(excluded), plural(len(excluded), "file", "files"))
 	}
@@ -100,35 +103,6 @@ func selectDeps(env *scan.Env, r *scan.Reporter, deps []inventory.Dependency) []
 			r.Debug("not installed: %s (no %s next to it)", f, strings.Join(inventory.InstallDirs(path.Base(f)), ", "))
 		}
 	}
-	return keep
-}
-
-func filterDeps(env *scan.Env, deps []inventory.Dependency) (keep []inventory.Dependency, excluded, notInstalled []string) {
-	cfg := env.Config.Vulns
-	installed := map[string]bool{}
-	for _, d := range deps {
-		if depExcluded(d.File, cfg.AppDependenciesExclude) {
-			if !slices.Contains(excluded, d.File) {
-				excluded = append(excluded, d.File)
-			}
-			continue
-		}
-		if cfg.AppDependenciesInstalled {
-			ok, seen := installed[d.File]
-			if !seen {
-				ok = inventory.DependenciesInstalled(env.FS, d.File)
-				installed[d.File] = ok
-				if !ok {
-					notInstalled = append(notInstalled, d.File)
-				}
-			}
-			if !ok {
-				continue
-			}
-		}
-		keep = append(keep, d)
-	}
-	return keep, excluded, notInstalled
 }
 
 // locationLines lists the lock files a dependency was found in, at most
@@ -147,32 +121,6 @@ func locationLines(files []string, limit int) string {
 		b.WriteString("  " + f + "\n")
 	}
 	return b.String()
-}
-
-// depExcluded reports whether a lock file is under one of the exclude
-// patterns: a path prefix (on a directory boundary) or a glob.
-func depExcluded(file string, patterns []string) bool {
-	for _, p := range patterns {
-		if p == "" {
-			continue
-		}
-		if strings.ContainsAny(p, "*?[") {
-			for dir := file; ; dir = path.Dir(dir) {
-				if ok, _ := path.Match(p, dir); ok {
-					return true
-				}
-				if dir == "/" || dir == "." {
-					break
-				}
-			}
-			continue
-		}
-		p = strings.TrimSuffix(p, "/")
-		if file == p || strings.HasPrefix(file, p+"/") {
-			return true
-		}
-	}
-	return false
 }
 
 // depGroup is one dependency (ecosystem, name, version) and every lock
@@ -197,8 +145,14 @@ func groupDeps(deps []inventory.Dependency) []depGroup {
 			idx[k] = i
 			out = append(out, g)
 		}
-		if !slices.Contains(out[i].files, d.File) {
-			out[i].files = append(out[i].files, d.File)
+		files := d.Files
+		if len(files) == 0 {
+			files = []string{d.File}
+		}
+		for _, f := range files {
+			if !slices.Contains(out[i].files, f) {
+				out[i].files = append(out[i].files, f)
+			}
 		}
 	}
 	for i := range out {

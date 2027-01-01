@@ -20,6 +20,16 @@ TimeoutStartSec=1h
 # Exit codes 1 to 3 report findings, not failures.
 SuccessExitStatus=1 2 3
 
+# A scan must never take the server down. vetctl stops itself above
+# general.memory_limit (1GiB by default); these limits are the second line:
+# above MemoryMax the kernel kills the scan, never swaps for it, and when
+# the whole machine runs out of memory the OOM killer picks vetctl first,
+# not your services. The scan is then reported as failed.
+MemoryHigh=1536M
+MemoryMax=2G
+MemorySwapMax=0
+OOMScoreAdjust=800
+
 # Sandboxing that keeps full read access. vetctl never writes outside its
 # own directories, so the rest of the system is mounted read-only.
 ProtectSystem=strict

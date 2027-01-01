@@ -8,8 +8,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/usrutils/vetctl/internal/config"
@@ -190,6 +192,7 @@ func TestAppDependencies(t *testing.T) {
 	write(t, root, "srv/py/requirements.txt", "# comment\nDjango==4.2.1\nrequests[socks]==2.31.0 ; python_version > '3'\nflask>=2\n-r other.txt\n")
 	write(t, root, "srv/rs/Cargo.lock", "[[package]]\nname = \"app\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.190\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n")
 	env := testEnv(t, root, host.OS{ID: "debian", VersionID: "12"})
+	env.Config.Vulns.AppDependenciesInstalled = false
 	deps, err := AppDependencies(context.Background(), env)
 	if err != nil {
 		t.Fatal(err)
@@ -216,6 +219,76 @@ func TestAppDependencies(t *testing.T) {
 	}
 	if len(got) != len(want) {
 		t.Errorf("got %d deps, want %d: %v", len(got), len(want), got)
+	}
+}
+
+func TestAppDependencySearchSkipsBeforeReading(t *testing.T) {
+	root := t.TempDir()
+	lock := `{"lockfileVersion":3,"packages":{"node_modules/a":{"version":"1.0.0"}}}`
+	write(t, root, "srv/bundle/package-lock.json", lock)
+	write(t, root, "srv/app/package-lock.json", lock)
+	write(t, root, "srv/app/node_modules/a/index.js", "")
+	write(t, root, "srv/skip/package-lock.json", lock)
+	write(t, root, "srv/skip/node_modules/a/index.js", "")
+	// Unreadable lock files prove the skipped ones are never opened.
+	for _, p := range []string{"srv/bundle/package-lock.json", "srv/skip/package-lock.json"} {
+		if err := os.Chmod(filepath.Join(root, p), 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	env := testEnv(t, root, host.OS{ID: "debian", VersionID: "12"})
+	env.Config.Vulns.AppDependenciesExclude = []string{"/srv/skip"}
+	res, err := AppDependencySearch(context.Background(), env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Deps) != 1 || res.Deps[0].File != "/srv/app/package-lock.json" {
+		t.Fatalf("deps = %+v", res.Deps)
+	}
+	if len(res.Excluded) != 1 || len(res.NotInstalled) != 1 || res.NotInstalled[0] != "/srv/bundle/package-lock.json" {
+		t.Fatalf("excluded = %v not installed = %v", res.Excluded, res.NotInstalled)
+	}
+}
+
+func TestParseLockPaths(t *testing.T) {
+	var paths []string
+	for i := range 50 {
+		paths = append(paths, fmt.Sprintf("/srv/app%d/package-lock.json", i))
+	}
+	paths = append(paths, "/srv/go/go.mod", "/srv/go/go.sum")
+	deps, err := parseLockPaths(context.Background(), paths, func(p string) ([]byte, error) {
+		switch {
+		case strings.HasSuffix(p, "go.sum"):
+			t.Fatal("a go.sum next to a go.mod must not be read")
+		case strings.HasSuffix(p, "go.mod"):
+			return []byte("module x\n\nrequire golang.org/x/net v0.20.0\n"), nil
+		}
+		return []byte(`{"lockfileVersion":3,"packages":{"node_modules/a":{"version":"1.0.0"}}}`), nil
+	})
+	// The same version in 50 lock files is one entry listing all of them.
+	if err != nil || len(deps) != 2 {
+		t.Fatalf("deps = %d, err = %v", len(deps), err)
+	}
+	for _, d := range deps {
+		if d.Name == "a" && (len(d.Files) != 50 || d.File != d.Files[0]) {
+			t.Fatalf("npm a: file %q, %d files", d.File, len(d.Files))
+		}
+	}
+}
+
+func TestDepExcluded(t *testing.T) {
+	pats := []string{"/var/www/legacy/", "/srv/*/static"}
+	for file, want := range map[string]bool{
+		"/var/www/legacy/package-lock.json":        true,
+		"/var/www/legacyapp/package-lock.json":     false,
+		"/srv/app/static/js/package-lock.json":     true,
+		"/srv/app/src/package-lock.json":           false,
+		"/home/u/project/requirements.txt":         false,
+		"/var/www/legacy/sub/dir/requirements.txt": true,
+	} {
+		if got := DepExcluded(file, pats); got != want {
+			t.Errorf("%s: excluded = %v, want %v", file, got, want)
+		}
 	}
 }
 

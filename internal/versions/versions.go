@@ -113,7 +113,13 @@ func Collect(ctx context.Context, env *scan.Env, opts Options) (*Inventory, erro
 		warn("app dependencies: %v", err)
 	}
 	for _, d := range deps {
-		inv.Items = append(inv.Items, depItem(KindApp, d, d.File))
+		files := d.Files
+		if len(files) == 0 {
+			files = []string{d.File}
+		}
+		for _, f := range files {
+			inv.Items = append(inv.Items, depItem(KindApp, d, f))
+		}
 	}
 
 	if c, err := docker.Shared(env); err == nil {
@@ -135,7 +141,13 @@ func Collect(ctx context.Context, env *scan.Env, opts Options) (*Inventory, erro
 					inv.Items = append(inv.Items, osItem(KindImagePkg, p, distro, ii.Image))
 				}
 				for _, d := range ii.Dependencies {
-					inv.Items = append(inv.Items, depItem(KindImageAppDep, d, ii.Image+":"+d.File))
+					files := d.Files
+					if len(files) == 0 {
+						files = []string{d.File}
+					}
+					for _, f := range files {
+						inv.Items = append(inv.Items, depItem(KindImageAppDep, d, ii.Image+":"+f))
+					}
 				}
 				if ii.Note != "" {
 					warn("%s: %s", ii.Image, ii.Note)

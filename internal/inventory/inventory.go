@@ -34,7 +34,9 @@ type Dependency struct {
 	Name      string `json:"name"`
 	Version   string `json:"version"`
 	Ecosystem string `json:"ecosystem"` // OSV ecosystem: Go, npm, PyPI, crates.io
-	File      string `json:"file"`      // lock file it was found in
+	File      string `json:"file"`      // lock file it was found in (the first, when in several)
+	// Files are all lock files that list this exact version.
+	Files []string `json:"files,omitempty"`
 }
 
 // ImageInventory is what --docker-deep found inside one image.
@@ -105,13 +107,23 @@ func OSPackages(ctx context.Context, env *scan.Env) ([]Package, error) {
 // AppDependencies returns dependencies from lock files in the filesystem
 // scope (go.sum, package-lock.json, requirements.txt, Cargo.lock), once per scan.
 func AppDependencies(ctx context.Context, env *scan.Env) ([]Dependency, error) {
+	res, err := AppDependencySearch(ctx, env)
+	if err != nil {
+		return nil, err
+	}
+	return res.Deps, nil
+}
+
+// AppDependencySearch is AppDependencies with the lock files that were
+// skipped, once per scan.
+func AppDependencySearch(ctx context.Context, env *scan.Env) (*AppDeps, error) {
 	v, err := env.Memo("inventory.appdeps", func() (any, error) {
 		return scanAppDependencies(ctx, env)
 	})
 	if err != nil {
 		return nil, err
 	}
-	return v.([]Dependency), nil
+	return v.(*AppDeps), nil
 }
 
 // FileOwners returns the file to package index, once per scan.

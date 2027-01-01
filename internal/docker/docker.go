@@ -349,6 +349,7 @@ func (c *Client) ReadFiles(ctx context.Context, id, path string, max int64, keep
 	defer resp.Body.Close()
 	base := path[:strings.LastIndex(strings.TrimSuffix(path, "/"), "/")+1]
 	out := map[string][]byte{}
+	var total int64
 	tr := tar.NewReader(resp.Body)
 	for {
 		h, err := tr.Next()
@@ -370,8 +371,15 @@ func (c *Client) ReadFiles(ctx context.Context, id, path string, max int64, keep
 			return out, err
 		}
 		out[p] = b
+		total += int64(len(b))
+		if total > maxReadFilesTotal {
+			return out, nil // enough for any config tree; keep memory bounded
+		}
 	}
 }
+
+// maxReadFilesTotal caps what ReadFiles keeps from one container.
+const maxReadFilesTotal = 64 << 20
 
 // ExportImage streams `docker save` output for an image (a tar archive of
 // layers). The caller must close the reader.

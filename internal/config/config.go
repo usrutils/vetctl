@@ -59,6 +59,9 @@ type General struct {
 	DisableModules []string `toml:"disable_modules"`
 	ExitCodes      string   `toml:"exit_codes"`
 	CommandTimeout Duration `toml:"command_timeout"`
+	// MemoryLimit stops a scan that uses more memory than this (0: no
+	// limit), so a runaway scan fails instead of taking the host down.
+	MemoryLimit Size `toml:"memory_limit"`
 }
 
 // Feeds controls how vulnerability and threat feeds are fetched.
@@ -359,6 +362,7 @@ func Default() *Config {
 			User:           "vetctl",
 			ExitCodes:      "severity",
 			CommandTimeout: D(2 * time.Minute),
+			MemoryLimit:    Size{1 << 30},
 		},
 		Feeds: Feeds{
 			Mode:    "cached",

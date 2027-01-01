@@ -38,6 +38,9 @@ func (m *Module) Run(ctx context.Context, env *scan.Env, r *scan.Reporter) error
 		return fmt.Errorf("filesystem walk: %w", err)
 	}
 	r.Debug("%d files indexed, %d secret candidates, %d history files", idx.Files, len(idx.Secrets), len(idx.Histories))
+	if idx.Capped {
+		r.Warn("the filesystem index hit its limit of %d entries per list; some files were not checked (exclude large data trees in [filesystem] exclude)", fswalk.MaxIndexEntries)
+	}
 	if err := rules.RunFor(ctx, env, r, m.Name()); err != nil {
 		r.Error(err)
 	}

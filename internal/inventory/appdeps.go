@@ -6,6 +6,8 @@ package inventory
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"path"
@@ -94,12 +96,28 @@ func DependenciesInstalled(fsys sysx.FS, file string) bool {
 // IsLockFile reports whether a base name is a supported lock file.
 func IsLockFile(name string) bool { return lockFileNames[name] }
 
-func scanAppDependencies(ctx context.Context, env *scan.Env) ([]Dependency, error) {
+// AppDeps is the result of the lock file search.
+type AppDeps struct {
+	Deps []Dependency
+	// Excluded are lock files under vulns.app_dependencies_exclude.
+	Excluded []string
+	// NotInstalled are lock files without an install directory next to
+	// them (only with vulns.app_dependencies_installed).
+	NotInstalled []string
+	// Unread are lock files left out after MaxAppDeps was reached.
+	Unread []string
+}
+
+// scanAppDependencies finds lock files and parses them one at a time. The
+// walk only collects paths; excluded and not installed lock files are never
+// opened, and each file's bytes are dropped as soon as it is parsed, so
+// memory stays at one lock file however many the filesystem holds.
+func scanAppDependencies(ctx context.Context, env *scan.Env) (*AppDeps, error) {
 	w, err := fswalk.FromEnv(env)
 	if err != nil {
 		return nil, err
 	}
-	files := map[string][]byte{}
+	var paths []string
 	err = w.Walk(ctx, func(p string, d fs.DirEntry) error {
 		if d.IsDir() {
 			if skipDepDir(p, d.Name()) {
@@ -107,56 +125,156 @@ func scanAppDependencies(ctx context.Context, env *scan.Env) ([]Dependency, erro
 			}
 			return nil
 		}
-		if !d.Type().IsRegular() || !IsLockFile(d.Name()) {
-			return nil
-		}
-		f, err := env.FS.Open(p)
-		if err != nil {
-			return nil
-		}
-		defer f.Close()
-		b, err := io.ReadAll(io.LimitReader(f, maxLockFile))
-		if err == nil {
-			files[p] = b
+		if d.Type().IsRegular() && IsLockFile(d.Name()) {
+			paths = append(paths, p)
 		}
 		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ParseLockFiles(files), nil
+	cfg := env.Config.Vulns
+	res := &AppDeps{}
+	var keep []string
+	for _, p := range paths {
+		switch {
+		case DepExcluded(p, cfg.AppDependenciesExclude):
+			res.Excluded = append(res.Excluded, p)
+		case cfg.AppDependenciesInstalled && !DependenciesInstalled(env.FS, p):
+			res.NotInstalled = append(res.NotInstalled, p)
+		default:
+			keep = append(keep, p)
+		}
+	}
+	res.Deps, err = parseLockPaths(ctx, keep, func(p string) ([]byte, error) {
+		f, err := env.FS.Open(p)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		return io.ReadAll(io.LimitReader(f, maxLockFile))
+	})
+	var tooMany *TooManyDepsError
+	if errors.As(err, &tooMany) {
+		res.Unread = tooMany.Skipped
+		err = nil
+	}
+	return res, err
 }
 
-// ParseLockFiles parses a set of lock files keyed by path. A go.mod next to
-// a go.sum takes precedence, because go.sum also lists versions that are
+// MaxAppDeps caps the distinct dependencies kept from lock files. Lock files
+// after the cap are not read, so memory stays bounded whatever a data or
+// backup directory holds. A real host has a few thousand.
+const MaxAppDeps = 200_000
+
+// TooManyDepsError reports the lock files left unread at the cap.
+type TooManyDepsError struct{ Skipped []string }
+
+func (e *TooManyDepsError) Error() string {
+	return fmt.Sprintf("more than %d distinct app dependencies; %d lock files not read", MaxAppDeps, len(e.Skipped))
+}
+
+// parseLockPaths reads and parses lock files one at a time. A go.mod next
+// to a go.sum takes precedence, because go.sum also lists versions that are
 // not in the build.
-func ParseLockFiles(files map[string][]byte) []Dependency {
+func parseLockPaths(ctx context.Context, paths []string, read func(string) ([]byte, error)) ([]Dependency, error) {
+	sort.Strings(paths)
+	has := make(map[string]bool, len(paths))
+	for _, p := range paths {
+		has[p] = true
+	}
+	// One entry per ecosystem, name and version, with every lock file it
+	// is in: the same package vendored into hundreds of apps is stored
+	// once. Strings are copied so no entry keeps a whole file alive.
 	var out []Dependency
+	idx := map[string]int{}
+	for n, p := range paths {
+		if err := ctx.Err(); err != nil {
+			return out, err
+		}
+		if len(out) >= MaxAppDeps {
+			return out, &TooManyDepsError{Skipped: paths[n:]}
+		}
+		if path.Base(p) == "go.sum" && has[path.Join(path.Dir(p), "go.mod")] {
+			continue
+		}
+		data, err := read(p)
+		if err != nil {
+			continue
+		}
+		for _, d := range ParseLockFile(p, data) {
+			key := d.Ecosystem + "\x00" + d.Name + "\x00" + d.Version
+			if i, ok := idx[key]; ok {
+				if fs := out[i].Files; fs[len(fs)-1] != p {
+					out[i].Files = append(fs, p)
+				}
+				continue
+			}
+			idx[strings.Clone(key)] = len(out)
+			out = append(out, Dependency{
+				Name:      strings.Clone(d.Name),
+				Version:   strings.Clone(d.Version),
+				Ecosystem: d.Ecosystem,
+				File:      p,
+				Files:     []string{p},
+			})
+		}
+	}
+	return out, nil
+}
+
+// ParseLockFile parses one lock file by its base name.
+func ParseLockFile(p string, data []byte) []Dependency {
+	switch path.Base(p) {
+	case "go.mod":
+		return ParseGoMod(string(data), p)
+	case "go.sum":
+		return ParseGoSum(string(data), p)
+	case "package-lock.json":
+		return ParsePackageLock(data, p)
+	case "requirements.txt":
+		return ParseRequirements(string(data), p)
+	case "Cargo.lock":
+		return ParseCargoLock(data, p)
+	}
+	return nil
+}
+
+// ParseLockFiles parses a set of lock files keyed by path (used for files
+// read out of container images).
+func ParseLockFiles(files map[string][]byte) []Dependency {
 	paths := make([]string, 0, len(files))
 	for p := range files {
 		paths = append(paths, p)
 	}
-	sort.Strings(paths)
-	for _, p := range paths {
-		data := files[p]
-		dir, name := path.Split(p)
-		switch name {
-		case "go.mod":
-			out = append(out, ParseGoMod(string(data), p)...)
-		case "go.sum":
-			if _, ok := files[dir+"go.mod"]; ok {
-				continue
+	out, _ := parseLockPaths(context.Background(), paths, func(p string) ([]byte, error) { return files[p], nil })
+	return out
+}
+
+// DepExcluded reports whether a lock file is under one of the exclude
+// patterns: a path prefix (on a directory boundary) or a glob.
+func DepExcluded(file string, patterns []string) bool {
+	for _, p := range patterns {
+		if p == "" {
+			continue
+		}
+		if strings.ContainsAny(p, "*?[") {
+			for dir := file; ; dir = path.Dir(dir) {
+				if ok, _ := path.Match(p, dir); ok {
+					return true
+				}
+				if dir == "/" || dir == "." {
+					break
+				}
 			}
-			out = append(out, ParseGoSum(string(data), p)...)
-		case "package-lock.json":
-			out = append(out, ParsePackageLock(data, p)...)
-		case "requirements.txt":
-			out = append(out, ParseRequirements(string(data), p)...)
-		case "Cargo.lock":
-			out = append(out, ParseCargoLock(data, p)...)
+			continue
+		}
+		p = strings.TrimSuffix(p, "/")
+		if file == p || strings.HasPrefix(file, p+"/") {
+			return true
 		}
 	}
-	return out
+	return false
 }
 
 // ParseGoMod returns the require directives of a go.mod file.

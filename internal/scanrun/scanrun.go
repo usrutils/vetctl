@@ -19,6 +19,7 @@ import (
 	"github.com/usrutils/vetctl/internal/config"
 	"github.com/usrutils/vetctl/internal/exitcode"
 	"github.com/usrutils/vetctl/internal/host"
+	"github.com/usrutils/vetctl/internal/memguard"
 	"github.com/usrutils/vetctl/internal/modules"
 	"github.com/usrutils/vetctl/internal/notify"
 	"github.com/usrutils/vetctl/internal/privdrop"
@@ -164,8 +165,13 @@ func Run(ctx context.Context, cfg *config.Config, opts Options, sink scan.Sink) 
 		Accepted: store.ActiveAcceptances(accepted, time.Now()),
 		Version:  buildinfo.Version,
 	}
-	rep := eng.Run(ctx, env)
+	scanCtx, stopGuard := memguard.Watch(ctx, cfg.General.MemoryLimit.Bytes)
+	rep := eng.Run(scanCtx, env)
+	stopGuard()
 	res.Report = rep
+	if le, ok := memguard.Exceeded(scanCtx); ok {
+		return res, fmt.Errorf("scan stopped to protect the server: %w", le)
+	}
 	if ctx.Err() != nil {
 		return res, ctx.Err()
 	}

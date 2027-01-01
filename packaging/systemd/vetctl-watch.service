@@ -16,6 +16,12 @@ Restart=on-failure
 RestartSec=10s
 User=root
 Nice=5
+# The watcher runs all the time and must stay small; if it ever grows, the
+# kernel kills and restarts it instead of touching your services.
+MemoryHigh=384M
+MemoryMax=512M
+MemorySwapMax=0
+OOMScoreAdjust=800
 ProtectSystem=strict
 ReadWritePaths=/var/lib/vetctl /var/cache/vetctl
 # No PrivateTmp: canaries and drift may live in the real /tmp.

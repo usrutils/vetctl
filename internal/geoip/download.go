@@ -25,8 +25,9 @@ import (
 // ErrNotConfigured means no GeoIP provider or database is configured.
 var ErrNotConfigured = errors.New("geoip: no provider configured (logins.geoip.provider)")
 
-// maxDownload caps a database download.
-const maxDownload = 512 << 20
+// maxDownload caps a database download. The country databases are 10 to
+// 70 MiB; the whole file is held in memory while it is checked.
+const maxDownload = 160 << 20
 
 // Endpoints, overridable in tests.
 var (

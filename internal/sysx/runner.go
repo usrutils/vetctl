@@ -26,6 +26,33 @@ type Result struct {
 	Stdout   []byte
 	Stderr   []byte
 	ExitCode int
+	// Truncated is set when the output passed MaxOutput and the rest was
+	// dropped.
+	Truncated bool
+}
+
+// MaxOutput caps how much of a command's stdout is kept (stderr keeps
+// 1 MiB). A command that prints without end, such as journalctl on a host
+// under a brute force attack, must not fill the scanner's memory.
+const MaxOutput = 64 << 20
+
+// capBuffer keeps the first max bytes written and drops the rest. It never
+// fails a write, so the command is not killed by a broken pipe.
+type capBuffer struct {
+	buf       bytes.Buffer
+	max       int
+	truncated bool
+}
+
+func (c *capBuffer) Write(p []byte) (int, error) {
+	if room := c.max - c.buf.Len(); room < len(p) {
+		c.truncated = true
+		if room > 0 {
+			c.buf.Write(p[:room])
+		}
+		return len(p), nil
+	}
+	return c.buf.Write(p)
 }
 
 // Runner runs external commands.
@@ -60,10 +87,10 @@ func (r ExecRunner) RunEnv(ctx context.Context, env []string, name string, args 
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Env = append(append(os.Environ(), "LC_ALL=C", "LANG=C"), env...)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	stdout, stderr := &capBuffer{max: MaxOutput}, &capBuffer{max: 1 << 20}
+	cmd.Stdout, cmd.Stderr = stdout, stderr
 	err := cmd.Run()
-	res := Result{Stdout: stdout.Bytes(), Stderr: stderr.Bytes()}
+	res := Result{Stdout: stdout.buf.Bytes(), Stderr: stderr.buf.Bytes(), Truncated: stdout.truncated}
 	if err != nil {
 		var ee *exec.ExitError
 		if errors.As(err, &ee) {

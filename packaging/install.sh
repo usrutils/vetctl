@@ -421,6 +421,12 @@ Nice=10
 IOSchedulingClass=idle
 TimeoutStartSec=1h
 SuccessExitStatus=1 2 3
+# A scan must never take the server down: past MemoryMax the kernel stops
+# the scan instead of swapping, and the OOM killer picks vetctl first.
+MemoryHigh=1536M
+MemoryMax=2G
+MemorySwapMax=0
+OOMScoreAdjust=800
 ProtectSystem=strict
 ReadWritePaths=/var/lib/vetctl /var/cache/vetctl
 ReadWritePaths=-/var/lib/prometheus/node-exporter

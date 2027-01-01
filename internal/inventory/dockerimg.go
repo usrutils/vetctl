@@ -24,6 +24,11 @@ import (
 // maxImageFile limits how much of one file is read out of an image layer.
 const maxImageFile = 64 << 20
 
+// maxImageLockBytes caps the lock files kept from one image, across all of
+// its layers. The package database is always read; lock files beyond this
+// are skipped, so an image full of vendored apps cannot exhaust memory.
+const maxImageLockBytes = 128 << 20
+
 var rpmDBFiles = map[string]bool{
 	"var/lib/rpm/rpmdb.sqlite":          true,
 	"var/lib/rpm/Packages":              true,
@@ -68,7 +73,7 @@ type layer struct {
 
 // readLayer parses one layer tarball (optionally gzip compressed). It
 // returns nil when r is not a tar archive (image config, index files).
-func readLayer(r io.Reader) (*layer, error) {
+func readLayer(r io.Reader, lockBudget *int64) (*layer, error) {
 	br := bufio.NewReaderSize(r, 1<<16)
 	var src io.Reader = br
 	if magic, err := br.Peek(2); err == nil && magic[0] == 0x1f && magic[1] == 0x8b {
@@ -114,9 +119,16 @@ func readLayer(r io.Reader) (*layer, error) {
 		if h.Typeflag != tar.TypeReg || !imageFileWanted(name) {
 			continue
 		}
+		lock := IsLockFile(base)
+		if lock && min(h.Size, maxImageFile) > *lockBudget {
+			continue // the image's lock files already used their share
+		}
 		b, err := io.ReadAll(io.LimitReader(tr, maxImageFile))
 		if err != nil {
 			return l, err
+		}
+		if lock {
+			*lockBudget -= int64(len(b))
 		}
 		l.files[name] = b
 	}
@@ -155,6 +167,7 @@ func flatten(layers []*layer) map[string][]byte {
 // inventory needs, with layers applied in manifest order.
 func ReadImageArchive(r io.Reader) (map[string][]byte, error) {
 	tr := tar.NewReader(r)
+	lockBudget := int64(maxImageLockBytes)
 	byName := map[string]*layer{}
 	var order []string
 	var manifest []struct {
@@ -180,7 +193,7 @@ func ReadImageArchive(r io.Reader) (map[string][]byte, error) {
 		if strings.HasSuffix(h.Name, ".json") || h.Size < 1024 {
 			continue
 		}
-		l, err := readLayer(tr)
+		l, err := readLayer(tr, &lockBudget)
 		if err != nil {
 			return nil, fmt.Errorf("layer %s: %w", h.Name, err)
 		}

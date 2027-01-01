@@ -16,6 +16,25 @@ SPDX-License-Identifier: CC-BY-NC-4.0
 Expect a few extra minutes with `--deep`, depending on disk size and the
 number of images.
 
+## Memory
+
+A scan must never take the server down, however large the trees it walks.
+
+- Files are read one at a time and dropped after parsing. Lock files whose
+  dependencies are not installed, or that are excluded, are never opened.
+- Every read is capped: command output, log files, image layers and the
+  lists in the filesystem index.
+- vetctl stops the scan with an error when it uses more than
+  `general.memory_limit` (1GiB by default). The failure is reported like any
+  failed scan, including the failure notification if you set
+  `notify.on_failure`.
+- The packaged systemd units add a second line: `MemoryMax=2G` and
+  `MemorySwapMax=0` for the scan, so the kernel stops it instead of
+  swapping, and `OOMScoreAdjust=800`, so when the whole machine runs short
+  the OOM killer picks vetctl before your services. Units installed by an
+  older `install.sh` or package get these limits when you run the installer
+  again or upgrade the package; `vetctl update` only replaces the binary.
+
 ## Filesystem scope
 
 The filesystem walk is shared by several checks: SUID and SGID binaries,

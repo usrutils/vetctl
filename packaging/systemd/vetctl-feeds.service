@@ -16,6 +16,10 @@ ExecStart=/usr/bin/vetctl feeds update --quiet
 User=vetctl
 Group=vetctl
 Nice=10
+# Feed updates never need much memory; keep a failure from spreading.
+MemoryMax=1G
+MemorySwapMax=0
+OOMScoreAdjust=800
 ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/var/cache/vetctl
