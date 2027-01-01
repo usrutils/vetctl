@@ -313,6 +313,42 @@ password_hash = "abcdef123456"
 	}
 }
 
+// TestContentScanSourceCode covers the false positives from vendored app
+// source in issue #11.
+func TestContentScanSourceCode(t *testing.T) {
+	root := t.TempDir()
+	// Vendored dependency trees and translations are never searched.
+	write(t, root, "/var/www/nc/3rdparty/aws/Credentials.php", `<?php const X = 1; $token = "aB3dE5fG7hJ9";`, 0o644)
+	write(t, root, "/var/www/nc/vendor/x/y.php", `<?php $password = "aB3dE5fG7hJ9";`, 0o644)
+	write(t, root, "/var/www/nc/l10n/de.json", `{"password": "Passw0rt!"}`, 0o644)
+	// App source outside those trees: no literal shaped like a credential.
+	write(t, root, "/var/www/nc/lib/Sources.php", `<?php
+class CredentialSources {
+    const STS_WEB_ID_TOKEN = 'sts_web_id_token';
+}
+$secret = "\0" . $s;
+$privateKey = 'publicKey';
+$token = "$prefix-abc123";
+`, 0o644)
+	write(t, root, "/var/www/nc/data/state.json", `{"failed_password": 117, "last_token": "1700000000"}`, 0o644)
+	write(t, root, "/var/www/nc/js/app.js", "var a={token:\"aB3dE5fG7hJ9\","+strings.Repeat("b:1,", 200)+"};\n", 0o644)
+	// What the check is for: a systemd drop-in and a script holding keys.
+	write(t, root, "/var/www/nc/deploy/override.conf", "[Service]\nEnvironment=API_KEY=k8Hd7sP2qLx9\n", 0o644)
+	write(t, root, "/var/www/nc/deploy/bot.sh", "BOT_TOKEN=123456:AAEhBP0av28f\n", 0o755)
+
+	got := runScan(t, root, []string{"/var/www"}, nil)
+	for p := range got {
+		if strings.HasPrefix(p, "secrets.content ") && !strings.Contains(p, "/deploy/") {
+			t.Errorf("false positive: %s (%s)", p, got[p].Detail)
+		}
+	}
+	for _, p := range []string{"/var/www/nc/deploy/override.conf", "/var/www/nc/deploy/bot.sh"} {
+		if _, ok := got["secrets.content "+p]; !ok {
+			t.Errorf("real credential in %s not found", p)
+		}
+	}
+}
+
 func TestConfigFileReadable(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "/etc/vetctl/config.toml", string(packaging.ExampleConfig), 0o644)

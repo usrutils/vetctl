@@ -98,8 +98,11 @@ and inside containers. See [Docker, nginx, Apache, NPM](apps.md).
   Ubuntu ship them, are not reported.
 - Passwords, tokens and API keys assigned in clear text in readable scripts
   and config files (`.py`, `.sh`, `.conf`, `.yml` and similar), ignoring
-  placeholders and environment lookups. Turn it off with
-  `secrets.content_scan`.
+  placeholders and environment lookups. Vendored code and translations
+  (`vendor`, `3rdparty`, `node_modules`, `dist`, `l10n` and similar) are not
+  searched, and a value must look like a credential: numbers, plain words,
+  names that repeat the key and values built at run time do not count. Turn
+  it off with `secrets.content_scan`.
 - vetctl's own config file when other users can read it.
 - SSH private keys without a passphrase.
 - Tokens and passwords in shell and REPL history files (shown masked).

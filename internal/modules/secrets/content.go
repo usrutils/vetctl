@@ -43,6 +43,40 @@ var constName = regexp.MustCompile(`^[A-Z0-9]+(_[A-Z0-9]+)+$`)
 // minValueLen is the shortest value the content scan reports.
 const minValueLen = 6
 
+// maxCodeLine is the longest code line read; longer ones are minified.
+const maxCodeLine = 500
+
+// wordValue matches values made only of letters and separators: names of
+// variables, keys or constants (publicKey, sts_web_id_token, Passwort), not
+// credentials.
+var wordValue = regexp.MustCompile(`^[A-Za-z_.:/-]+$`)
+
+// credentialShaped reports whether a value looks like a credential rather
+// than a counter, a name or a piece of code.
+func credentialShaped(name, v string, code bool) bool {
+	if strings.Trim(v, "0123456789.") == "" {
+		return false // a number: a counter, port or timeout
+	}
+	norm := func(s string) string {
+		return strings.Map(func(r rune) rune {
+			if r == '_' || r == '-' || r == '.' {
+				return -1
+			}
+			return r
+		}, strings.ToLower(s))
+	}
+	if norm(name) == norm(v) {
+		return false // the value repeats its own name
+	}
+	if wordValue.MatchString(v) {
+		return false // no digits or symbols: an identifier or a word
+	}
+	if code && strings.ContainsAny(v, `$\`) {
+		return false // interpolation or escapes: built at run time
+	}
+	return true
+}
+
 // isComment reports comment lines. Only code files use // and /* comments:
 // in .npmrc a leading // starts a registry URL.
 func isComment(line string, code bool) bool {
@@ -136,8 +170,8 @@ func scanContent(name string, data []byte) *contentHit {
 	var hit *contentHit
 	for n, line := range strings.Split(string(data), "\n") {
 		line = strings.TrimSpace(line)
-		if line == "" || isComment(line, code) {
-			continue
+		if line == "" || isComment(line, code) || code && len(line) > maxCodeLine {
+			continue // minified bundles are built code, not hand written config
 		}
 		lower := strings.ToLower(line)
 		lookup := false
@@ -158,7 +192,8 @@ func scanContent(name string, data []byte) *contentHit {
 				}
 				v = m[4]
 			}
-			if len(v) < minValueLen || strings.ContainsAny(v, " \t") || constName.MatchString(v) || isPlaceholder(v) {
+			if len(v) < minValueLen || strings.ContainsAny(v, " \t") || constName.MatchString(v) || isPlaceholder(v) ||
+				!credentialShaped(m[1], v, code) {
 				continue
 			}
 			if hit == nil {
